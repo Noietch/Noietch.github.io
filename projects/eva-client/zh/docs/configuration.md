@@ -14,7 +14,7 @@ source_file: "docs/zh/configuration.md"
 
 业务预设是 Python 文件，采用 mmengine 风格的 `_base_` 继承。`_base_` 中的路径相对于所在文件解析。字典会递归合并；标量值和整个列表会直接替换父级的值。`_delete_=True` 会替换继承来的整个字典子树。
 
-[`configs/00_base/defaults.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/00_base/defaults.py) 提供共享的模型与工作流默认值。机器人 SDK 设置、相机选择、端点和硬件默认值位于 `examples/hardware/*/config.yaml` 和 `examples/input_sources/*/config.yaml`。加载器会把所选硬件的默认值放在 Python 预设之下，预设中显式指定的字段优先生效。通过 DEVICE 工作区加载时，会应用该工作区中的选择和设置。
+[`configs/00_base/defaults.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/00_base/defaults.py) 提供共享的模型与工作流默认值。机器人 SDK 设置、相机选择、端点和硬件默认值位于 `examples/hardware/*/config.yaml` 和 `examples/input_sources/*/config.yaml`。加载器会把所选硬件的默认值放在 Python 预设之下，预设中显式指定的字段优先生效。通过 DEVICE 工作区加载时，会应用该工作区中的选择和设置。
 
 | 目录 | 用途 |
 | --- | --- |
@@ -64,9 +64,9 @@ policy = [
 
 | 预设 | 模型约定 |
 | --- | --- |
-| [`dual_agilex_piper/xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/01_deploy/dual_agilex_piper/xpolicylab.py) | XPolicyLab，端口 19000，两条 6D 关节臂和 1D 夹爪，ZMQ 按需取图 |
-| [`dual_yam_eva_sim_eval.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/03_evaluation/dual_yam_eva_sim_eval.py) | XPolicyLab 末端 / TCP 评测，两条 7D 位姿臂和 1D 夹爪，ZMQ 按需取图，启用控制通道 |
-| [`dual_agilex_piper_xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/00_openloop/dual_agilex_piper_xpolicylab.py) | 离线 XPolicyLab 示例，包含数据集列映射和官方 [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) 服务启动命令；请按本地路径自行修改 |
+| [`dual_agilex_piper/xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/01_deploy/dual_agilex_piper/xpolicylab.py) | XPolicyLab，端口 19000，两条 6D 关节臂和 1D 夹爪，ZMQ 按需取图 |
+| [`dual_yam_eva_sim_eval.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/03_evaluation/dual_yam_eva_sim_eval.py) | XPolicyLab 末端 / TCP 评测，两条 7D 位姿臂和 1D 夹爪，ZMQ 按需取图，启用控制通道 |
+| [`dual_agilex_piper_xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/00_openloop/dual_agilex_piper_xpolicylab.py) | 离线 XPolicyLab 示例，包含数据集列映射和官方 [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) 服务启动命令；请按本地路径自行修改 |
 
 对于 XPolicyLab，需要设置 `action_type="joint"` 或 `"ee"`，并为单臂或双臂设置 `arm_dims` 和 `gripper_dims`。末端控制的机械臂要求 `arm_dims` 的每一项为 7（`xyz + wxyz`）。观测空间和动作空间必须与这些维度一致。可选的 `evaluation_id` 用于设置协议中的评测标识，不设置则自动生成。超时单位均为秒：`request_timeout_s` 默认 120，`connect_timeout_s` 默认 30，`handshake_timeout_s` 默认 60。预设可以覆盖这些值。
 
@@ -100,7 +100,7 @@ policy = [
 ## 评测与场景规划
 {: #evaluation-and-scene-plans }
 
-继承一个部署预设和 [`configs/00_base/evaluation.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/00_base/evaluation.py)，然后填写 `eval_cfg`。每个 checkpoint 包含名称、相对于评测预设的部署 `config` 路径、`port`，以及可选的 `host`（默认 `127.0.0.1`）。加载器会独立解析每个部署配置，并用该 checkpoint 的 host 和 port 覆盖其策略端点。
+继承一个部署预设和 [`configs/00_base/evaluation.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/00_base/evaluation.py)，然后填写 `eval_cfg`。每个 checkpoint 包含名称、相对于评测预设的部署 `config` 路径、`port`，以及可选的 `host`（默认 `127.0.0.1`）。加载器会独立解析每个部署配置，并用该 checkpoint 的 host 和 port 覆盖其策略端点。
 
 ```python
 _base_ = ["../01_deploy/dual_yam/openpi_qpos.py", "../00_base/evaluation.py"]

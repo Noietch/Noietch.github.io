@@ -21,7 +21,7 @@ EVAL 页使用 `eval_cfg.task_set_dir` 中配置的任务和任务集。对于�
 ## 评测与场景规划
 {: #evaluation-and-scene-plans }
 
-继承一个部署预设和 [`configs/00_base/evaluation.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/00_base/evaluation.py)，然后填写 `eval_cfg`。每个 checkpoint 包含名称、相对于评测预设的部署 `config` 路径、`port`，以及可选的 `host`（默认 `127.0.0.1`）。加载器会独立解析每个部署配置，并用该 checkpoint 的 host 和 port 覆盖其策略端点。
+继承一个部署预设和 [`configs/00_base/evaluation.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/00_base/evaluation.py)，然后填写 `eval_cfg`。每个 checkpoint 包含名称、相对于评测预设的部署 `config` 路径、`port`，以及可选的 `host`（默认 `127.0.0.1`）。加载器会独立解析每个部署配置，并用该 checkpoint 的 host 和 port 覆盖其策略端点。
 
 ```python
 _base_ = ["../01_deploy/dual_yam/openpi_qpos.py", "../00_base/evaluation.py"]

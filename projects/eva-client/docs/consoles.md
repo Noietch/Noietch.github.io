@@ -148,7 +148,7 @@ with progress, ETA, per-dataset results, and stop controls. Data downloads merge
 QC records with local records instead of simply overwriting the ledger. Data
 uploads exclude QC, so publish QC with its own action. Operations on a dataset
 that is recording or saving are rejected until capture finishes. The same
-transfer engine is used by the standalone [dataset service](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/tools/datasets/app.py).
+transfer engine is used by the standalone [dataset service](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/tools/datasets/app.py).
 
 COLLECT also offers DOWNLOAD ASSETS, task-set synchronization, UPLOAD DATA, and
 format conversion. Task-set synchronization covers all configured task sets.

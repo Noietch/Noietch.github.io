@@ -11,22 +11,21 @@
   <div class="hero-copy">
     <h1>EVA-Client</h1>
     <p class="subtitle">{% if lang == "zh" %}面向真实机器人的<br>数据采集、策略推理与部署。{% else %}{{ t.subtitle }}{% endif %}</p>
-    <p class="byline"><a href="{{ '/' | relative_url }}">Heqing Yang{% if lang == "en" %} et al.{% else %} 等{% endif %}</a> <span>·</span> CoLab, Beihang University</p>
+    <div class="byline"><p class="authors" aria-label="{% if lang == 'zh' %}作者{% else %}Authors{% endif %}">{% for author in source.authors %}<span>{% if forloop.first %}<a href="{{ '/' | relative_url }}">{{ author }}</a>{% else %}{{ author }}{% endif %}{% unless forloop.last %}, {% endunless %}</span>{% endfor %}</p><p class="affiliation">CoLab · Beihang University</p></div>
     <p class="lead">{{ t.lead }}</p>
     <div class="actions">
       <a class="button primary" href="{{ docs }}">{% include eva/icon.html name="book" %}{{ t.guide }}</a>
-      <a class="button" href="#film" data-play-film>{% include eva/icon.html name="play" %}{{ t.film }}</a>
       <a class="button" href="https://arxiv.org/abs/2607.02646">{% include eva/icon.html name="paper" %}{{ t.paper }}</a>
       <a class="button" href="{{ source.repository }}">{% include eva/icon.html name="code" %}{{ t.code }}</a>
     </div>
   </div>
-  <div class="hero-model">{% include eva/model-viewer.html %}</div>
+  <div class="hero-model" id="motion">{% include eva/model-viewer.html %}</div>
 </section>
-<div class="shell overview"><figure id="film"><div class="film-frame"><video controls playsinline preload="none" poster="{{ base }}/media/overview.jpg" width="1920" height="1080" aria-label="{{ t.overview }}"><source src="{{ base }}/media/overview.mp4" type="video/mp4"><a href="{{ base }}/media/overview.mp4">MP4</a></video><button type="button" class="film-cover" hidden aria-label="{{ t.film }}"><span><img src="{{ base }}/media/robots/ur.jpg" alt=""><small>{% if lang == 'zh' %}真机现场{% else %}On the robot{% endif %}</small></span><span><img src="{{ base }}/media/console/debug.webp" alt=""><small>{% if lang == 'zh' %}控制台{% else %}Console{% endif %}</small></span><i>{% include eva/icon.html name="play" %}</i></button></div><figcaption><span>{{ t.overview }} · 2026.07</span><span>01:51 · 1080p</span></figcaption></figure>
+<div class="shell overview">
 <dl class="stats">{% assign numbers = '8,4,7,5' | split: ',' %}{% for stat in t.stats %}<div><dt>{{ stat }}</dt><dd>{{ numbers[forloop.index0] }}</dd></div>{% endfor %}</dl></div>
 <section class="section" id="hardware"><div class="shell">
   <div class="section-head"><h2>{{ t.hardware }}</h2><p>{{ t.hardware_desc }}</p></div>
-  <div class="robot-grid">{% for robot in site.data.eva.robots %}<div class="robot-card"><button type="button" data-pick="{{ robot.adapter }}" aria-label="3D · {{ robot.name }}"><span class="robot-art"><img src="{{ base }}/media/hardware/{{ robot.adapter }}.svg" alt="" loading="lazy" width="300" height="225"></span><b>{{ robot.name }}</b></button><a href="{{ code_url }}/examples/hardware/{{ robot.adapter }}/">{{ robot[lang] }}</a></div>{% endfor %}</div>
+  <div class="robot-grid">{% for robot in site.data.eva.robots %}<div class="robot-card"><a class="model-link" href="{{ docs }}add-robot/#model-{{ robot.adapter }}" aria-label="3D · {{ robot.name }}"><span class="robot-art"><img src="{{ base }}/media/hardware/{{ robot.adapter }}.webp" alt="" loading="lazy" width="300" height="225"></span><b>{{ robot.name }}</b></a><a class="adapter-link" href="{{ code_url }}/examples/hardware/{{ robot.adapter }}/">{{ robot[lang] }}</a></div>{% endfor %}</div>
   <a class="text-link" href="{{ docs }}add-robot/">{{ t.hardware_link }}</a>
 </div></section>
 <section class="section" id="collection"><div class="shell">
@@ -45,6 +44,7 @@
   <div class="demo-gallery"><div class="demo-list" aria-label="{{ t.gallery }}">{% for robot in site.data.eva.robots %}{% if robot.video %}<a href="{{ base }}/media/robots/{{ robot.video }}.mp4" data-demo data-poster="{{ base }}/media/robots/{{ robot.video }}.jpg"{% if forloop.first %} aria-current="true"{% endif %}><b>{{ robot.name }}</b><small>{{ robot.key }}</small></a>{% endif %}{% endfor %}</div>
   <figure><video id="hardware-video" controls playsinline preload="none" poster="{{ base }}/media/robots/agilex.jpg" width="1280" height="720" aria-label="AgileX Piper"><source src="{{ base }}/media/robots/agilex.mp4" type="video/mp4"></video><figcaption><span data-robot-label>AgileX Piper</span><span>{{ t.run }}</span></figcaption></figure></div>
   <a class="text-link" href="{{ docs }}console-debug/">{{ t.debug }}</a>
+  <details class="project-film"><summary>{{ t.overview }}</summary><figure id="film"><div class="film-frame"><video controls playsinline preload="none" poster="{{ base }}/media/overview.jpg" width="1920" height="1080" aria-label="{{ t.overview }}"><source src="{{ base }}/media/overview.mp4" type="video/mp4"><a href="{{ base }}/media/overview.mp4">MP4</a></video><button type="button" class="film-cover" hidden aria-label="{{ t.film }}"><span><img src="{{ base }}/media/robots/ur.jpg" alt=""><small>{% if lang == 'zh' %}真机现场{% else %}On the robot{% endif %}</small></span><span><img src="{{ base }}/media/console/debug.webp" alt=""><small>{% if lang == 'zh' %}控制台{% else %}Console{% endif %}</small></span><i>{% include eva/icon.html name="play" %}</i></button></div><figcaption><span>{{ t.overview }} · 2026.07</span><span>01:51 · 1080p</span></figcaption></figure></details>
 </div></section>
 <section class="section" id="evaluation"><div class="shell">
   <div class="section-head"><h2>{{ t.eval }}</h2><p>{{ t.eval_desc }}</p></div>

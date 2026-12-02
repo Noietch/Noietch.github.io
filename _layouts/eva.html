@@ -35,7 +35,7 @@
 <meta property="og:url" content="{{ page.url | absolute_url }}">
 <meta property="og:image" content="{{ site.url }}{{ base }}/media/overview.jpg">
 <script src="{{ base }}/assets/eva.js" defer></script>
-{% if page.kind == 'home' or page.topic == 'add-robot' %}<link rel="stylesheet" href="{{ base }}/assets/viewer.css"><script type="module" src="{{ base }}/assets/viewer.js"></script>{% endif %}
+{% if page.kind == 'home' or page.topic == 'add-robot' %}<link rel="stylesheet" href="{{ base }}/assets/motion-viewer.css"><script type="module" src="{{ base }}/assets/motion-viewer.js"></script>{% endif %}
 </head>
 <body data-assets="{{ base }}/assets" data-copy="{{ ui.copy }}" data-copied="{{ ui.copied }}">
 <a class="skip" href="#main">{{ ui.skip }}</a>

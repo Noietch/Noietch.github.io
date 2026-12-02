@@ -38,7 +38,7 @@ collection = dict(
 )
 ```
 
-[ARX X5 任务集采集](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/02_collection/arx_x5_tasks_set.py)和[双 Piper 任务集采集](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/02_collection/dual_agilex_piper_tasks_set.py)是持续维护的配置示例。[`examples/task_sets/dual_yam_pickplace_example`](https://github.com/Noietch/EVA-CLIENT/tree/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/task_sets/dual_yam_pickplace_example) 是一份小而完整的规划（四个任务、两个场景、十个槽位）：其中三个任务带有 `reference_image` 照片，另一个没有。它既可以作为模板，也可以直接用作 `collection.task_set_dir`。对于不使用场景文件的工作流，仍可使用内联的 `collection.tasks`。如果单个任务集目录不存在，配置中编写的任务继续生效；而一旦挂载了目录，就必须包含有效的 `tasks.csv`。
+[ARX X5 任务集采集](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/02_collection/arx_x5_tasks_set.py)和[双 Piper 任务集采集](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/02_collection/dual_agilex_piper_tasks_set.py)是持续维护的配置示例。[`examples/task_sets/dual_yam_pickplace_example`](https://github.com/Noietch/EVA-CLIENT/tree/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/task_sets/dual_yam_pickplace_example) 是一份小而完整的规划（四个任务、两个场景、十个槽位）：其中三个任务带有 `reference_image` 照片，另一个没有。它既可以作为模板，也可以直接用作 `collection.task_set_dir`。对于不使用场景文件的工作流，仍可使用内联的 `collection.tasks`。如果单个任务集目录不存在，配置中编写的任务继续生效；而一旦挂载了目录，就必须包含有效的 `tasks.csv`。
 
 `info.yaml` 可以定义：
 
@@ -143,7 +143,7 @@ COLLECT、EVAL、DASHBOARD 和 RESULT 页会把任务的 `reference_image` 作�
 ## 槽位顺序、进度与补采
 {: #slot-order-progress-and-retakes }
 
-控制台和数据集工具共用 [`scene_plan.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/src/core/utils/scene_plan.py) 中的同一个槽位规划器，排序为 场景 → 任务 → 轮次：
+控制台和数据集工具共用 [`scene_plan.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/src/core/utils/scene_plan.py) 中的同一个槽位规划器，排序为 场景 → 任务 → 轮次：
 
 1. 场景按解析出的场景顺序排列。
 2. 当 `task_order: spatial`（默认）时，任务先按首次提及的手（左、右、未知）排序，再按被操作物体在布局中的行优先位置排序。空间顺序由坐标决定；没有可用坐标的点排在有坐标的点之后，并保持编写顺序。

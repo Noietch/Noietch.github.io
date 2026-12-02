@@ -14,8 +14,8 @@ source_file: "docs/en/concepts.md"
 
 EVA-CLIENT runs policy inference, operator controls, recording, and the console.
 Hardware SDKs and camera capture run in separate processes under
-[`examples/hardware/`](https://github.com/Noietch/EVA-CLIENT/tree/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware) and
-[`examples/input_sources/`](https://github.com/Noietch/EVA-CLIENT/tree/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/input_sources). Device definitions in
+[`examples/hardware/`](https://github.com/Noietch/EVA-CLIENT/tree/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware) and
+[`examples/input_sources/`](https://github.com/Noietch/EVA-CLIENT/tree/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/input_sources). Device definitions in
 their `config.yaml` files supply hardware defaults; Python presets select the
 model and workflow. The console's DEVICE workspace manages device selection,
 settings, startup, and health.

@@ -17,7 +17,7 @@ Paths in `_base_` are relative to the containing file. Dictionaries merge
 recursively; scalar values and whole lists replace their parent value.
 `_delete_=True` replaces an inherited dictionary subtree.
 
-[`configs/00_base/defaults.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/00_base/defaults.py) supplies shared
+[`configs/00_base/defaults.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/00_base/defaults.py) supplies shared
 model and workflow defaults. Robot SDK settings, camera choices, endpoints, and
 hardware defaults live in `examples/hardware/*/config.yaml` and
 `examples/input_sources/*/config.yaml`. The loader puts the selected hardware
@@ -84,9 +84,9 @@ continues to work. Restart after changing the configured model list.
 
 | Preset | Model contract |
 | --- | --- |
-| [`dual_agilex_piper/xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/01_deploy/dual_agilex_piper/xpolicylab.py) | XPolicyLab, port 19000, two 6D joint arms and 1D grippers, ZMQ images on demand |
-| [`dual_yam_eva_sim_eval.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/03_evaluation/dual_yam_eva_sim_eval.py) | XPolicyLab EEF/TCP evaluation, two 7D pose arms and 1D grippers, ZMQ images on demand, control channel enabled |
-| [`dual_agilex_piper_xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/00_openloop/dual_agilex_piper_xpolicylab.py) | Offline XPolicyLab example with dataset column mappings and an official [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) server command; customize local paths |
+| [`dual_agilex_piper/xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/01_deploy/dual_agilex_piper/xpolicylab.py) | XPolicyLab, port 19000, two 6D joint arms and 1D grippers, ZMQ images on demand |
+| [`dual_yam_eva_sim_eval.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/03_evaluation/dual_yam_eva_sim_eval.py) | XPolicyLab EEF/TCP evaluation, two 7D pose arms and 1D grippers, ZMQ images on demand, control channel enabled |
+| [`dual_agilex_piper_xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/00_openloop/dual_agilex_piper_xpolicylab.py) | Offline XPolicyLab example with dataset column mappings and an official [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) server command; customize local paths |
 
 For XPolicyLab, set `action_type="joint"` or `"ee"`, plus `arm_dims` and
 `gripper_dims` for one or two arms. EEF arms require `arm_dims` entries of 7
@@ -142,7 +142,7 @@ port 5757. See [control channel](../control-channel/) for automation.
 {: #evaluation-and-scene-plans }
 
 Inherit a deploy preset and
-[`configs/00_base/evaluation.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/00_base/evaluation.py), then fill
+[`configs/00_base/evaluation.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/00_base/evaluation.py), then fill
 `eval_cfg`. Each checkpoint contains a name, a deploy `config` path relative to
 the evaluation preset, a `port`, and an optional `host` (default `127.0.0.1`).
 The loader resolves each deploy config independently and overrides its policy

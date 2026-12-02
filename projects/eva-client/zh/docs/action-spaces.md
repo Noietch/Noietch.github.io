@@ -44,9 +44,9 @@ policy = [
 
 | 预设 | 模型约定 |
 | --- | --- |
-| [`dual_agilex_piper/xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/01_deploy/dual_agilex_piper/xpolicylab.py) | XPolicyLab，端口 19000，两条 6D 关节臂和 1D 夹爪，ZMQ 按需取图 |
-| [`dual_yam_eva_sim_eval.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/03_evaluation/dual_yam_eva_sim_eval.py) | XPolicyLab 末端 / TCP 评测，两条 7D 位姿臂和 1D 夹爪，ZMQ 按需取图，启用控制通道 |
-| [`dual_agilex_piper_xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/00_openloop/dual_agilex_piper_xpolicylab.py) | 离线 XPolicyLab 示例，包含数据集列映射和官方 [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) 服务启动命令；请按本地路径自行修改 |
+| [`dual_agilex_piper/xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/01_deploy/dual_agilex_piper/xpolicylab.py) | XPolicyLab，端口 19000，两条 6D 关节臂和 1D 夹爪，ZMQ 按需取图 |
+| [`dual_yam_eva_sim_eval.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/03_evaluation/dual_yam_eva_sim_eval.py) | XPolicyLab 末端 / TCP 评测，两条 7D 位姿臂和 1D 夹爪，ZMQ 按需取图，启用控制通道 |
+| [`dual_agilex_piper_xpolicylab.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/00_openloop/dual_agilex_piper_xpolicylab.py) | 离线 XPolicyLab 示例，包含数据集列映射和官方 [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) 服务启动命令；请按本地路径自行修改 |
 
 对于 XPolicyLab，需要设置 `action_type="joint"` 或 `"ee"`，并为单臂或双臂设置 `arm_dims` 和 `gripper_dims`。末端控制的机械臂要求 `arm_dims` 的每一项为 7（`xyz + wxyz`）。观测空间和动作空间必须与这些维度一致。可选的 `evaluation_id` 用于设置协议中的评测标识，不设置则自动生成。超时单位均为秒：`request_timeout_s` 默认 120，`connect_timeout_s` 默认 30，`handshake_timeout_s` 默认 60。预设可以覆盖这些值。
 

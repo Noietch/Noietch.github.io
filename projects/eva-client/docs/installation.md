@@ -21,7 +21,7 @@ Install [uv](https://github.com/astral-sh/uv) first, then run:
 ```bash
 git clone https://github.com/Noietch/EVA-CLIENT.git
 cd EVA-CLIENT
-git switch --detach 270bc37697be
+git switch --detach 6a8c71ee7ba2
 uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python -e ".[dev]"
 ```
@@ -41,7 +41,7 @@ The only root-project extras currently declared in `pyproject.toml` are:
 | `agent` | Local robot MCP server and agent runtime |
 
 Hardware SDKs, CAN drivers, ROS packages, and camera SDKs belong to their
-respective hardware environments. See the [hardware guide](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/SUPPOTED_HARDWARE.md)
+respective hardware environments. See the [hardware guide](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/SUPPOTED_HARDWARE.md)
 and each robot's README before configuring a launcher. The root project has no
 `franka`, `arx`, `ur5e`, or `camera` extras.
 

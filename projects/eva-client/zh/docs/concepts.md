@@ -13,8 +13,8 @@ source_file: "docs/zh/concepts.md"
 {: #device-processes-and-transports }
 
 EVA-CLIENT 负责策略推理、操作员控制、录制和控制台。硬件 SDK 与相机采集运行在
-[`examples/hardware/`](https://github.com/Noietch/EVA-CLIENT/tree/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware) 和
-[`examples/input_sources/`](https://github.com/Noietch/EVA-CLIENT/tree/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/input_sources) 下的独立进程中。各设备的
+[`examples/hardware/`](https://github.com/Noietch/EVA-CLIENT/tree/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware) 和
+[`examples/input_sources/`](https://github.com/Noietch/EVA-CLIENT/tree/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/input_sources) 下的独立进程中。各设备的
 `config.yaml` 提供硬件默认值；Python 预设负责选择模型和工作流。控制台的 DEVICE
 页负责设备选择、参数设置、启动和健康状态管理。
 

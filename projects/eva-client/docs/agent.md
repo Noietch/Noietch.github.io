@@ -9,7 +9,7 @@ summary: "Run Codex, Claude Code, or a PEAR checkpoint against the local robot M
 source_file: "docs/en/agent.md"
 ---
 
-This guide targets source revision [`270bc37`](https://github.com/Noietch/EVA-CLIENT/tree/270bc37697be79b16e2ff473c26f036f13ab02b8). The installation guide includes the checkout command. [Installation](../installation/)
+This guide covers EVA-Client 0.4.0. [Installation](../installation/) · [Source revision](https://github.com/Noietch/EVA-CLIENT/tree/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1)
 
 EVA-CLIENT serves robot tools over local Streamable HTTP MCP. Each `eva agent`
 invocation runs the harness selected in `agent.harness.type`.
@@ -25,7 +25,7 @@ uv pip install --python .venv/bin/python -e '.[agent]'
 cp -n configs/01_deploy/dual_yam/agent.example.py configs/01_deploy/dual_yam/agent.local.py
 ```
 
-The example selects Claude Code. In the local copy, fill in `agent.harness.api_key` and check `base_url` and `model` in the same block. To use Codex or PEAR, change `type` and the connection settings there. The comments list the alternatives. [Deployment example](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/01_deploy/dual_yam/agent.example.py)
+The example selects Claude Code. In the local copy, fill in `agent.harness.api_key` and check `base_url` and `model` in the same block. To use Codex or PEAR, change `type` and the connection settings there. The comments list the alternatives. [Deployment example](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/01_deploy/dual_yam/agent.example.py)
 
 Install the harness you select. Codex and Claude Code run on the EVA machine. PEAR uses EVA's Python client and model weights on the GPU server.
 
@@ -54,7 +54,27 @@ Download the native release for your OS and CPU, install it under your user acco
 )
 ```
 
-In `agent.harness`, set `type="codex"` and `binary="~/.local/bin/codex"`. Enter the model ID, key, and Responses endpoint supplied by your provider, for example `https://api.openai.com/v1`.
+To use your ChatGPT login, sign in with Codex's file credential store on the EVA machine. The default file is `~/.codex/auth.json`. If you use a custom `CODEX_HOME`, use the file inside that directory.
+
+```bash
+~/.local/bin/codex -c 'cli_auth_credentials_store="file"' login
+~/.local/bin/codex -c 'cli_auth_credentials_store="file"' login status
+```
+
+Replace the `harness` block in your local config with the following and choose a model available to your account.
+
+```python
+harness=dict(
+    type="codex",
+    binary="~/.local/bin/codex",
+    model="gpt-5.4",
+    auth_file="~/.codex/auth.json",
+),
+```
+
+Set only the file path in the config. Paths may be absolute, start with `~`, or be relative to the config file. EVA reads the login at the start of each task and gives the built-in OpenAI provider a private, temporary session. The original Codex login manages refreshes. If a session expires, renew the login with Codex and run the task again.
+
+For a Responses-compatible endpoint, set `api_key` and `base_url` in place of `auth_file`. Use the endpoint and model ID supplied by your provider, for example `https://api.openai.com/v1`.
 
 ### Claude Code
 
@@ -114,7 +134,7 @@ In a third terminal, check MCP and run a read-only task with Codex or Claude Cod
   "Call get_info and get_observation. Report the robot type, joint state, and cameras."
 ```
 
-`--check` verifies the executable version and MCP tool discovery. The task
+`--check` verifies the executable version, MCP tool discovery, and any configured Codex login file. The task
 invocation sends the first model request. For a motion smoke test, set
 `agent_mcp.allow_motion=True`, restart EVA, and enter MANUAL mode:
 
@@ -130,7 +150,7 @@ connect a physical robot and keep its physical stop within reach.
 ## Observe an evaluation
 {: #observe-an-evaluation }
 
-The evaluation preset uses the policy, tasks and scoring from `dual_yam_eval.py` and enables read-only MCP. Start the evaluation in one terminal and use your existing deployment `agent.local.py` in a second terminal to inspect state and cameras on the same MCP port. [Evaluation example](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/03_evaluation/dual_yam_agent_eval.example.py)
+The evaluation preset uses the policy, tasks and scoring from `dual_yam_eval.py` and enables read-only MCP. Start the evaluation in one terminal and use your existing deployment `agent.local.py` in a second terminal to inspect state and cameras on the same MCP port. [Evaluation example](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/03_evaluation/dual_yam_agent_eval.example.py)
 
 ```bash
 .venv/bin/eva --config configs/03_evaluation/dual_yam_agent_eval.example.py
@@ -151,7 +171,7 @@ The launcher prints the run directory. The default is
 | `usage.json` | Token usage reported by the selected runtime or model endpoint |
 | `observations/` | Camera JPEGs submitted to PEAR, referenced from the trajectory |
 
-The launcher redacts the configured API key. Task text, model content, and
+The launcher redacts the configured API key and Codex login tokens from console output and run logs. Task text, model content, and
 camera images are retained in the local run directory.
 
 ## Start an external harness in a sandbox
@@ -187,7 +207,7 @@ process. [Bubblewrap reference](https://manpages.debian.org/testing/bubblewrap/b
 
 Other Streamable HTTP clients can connect to
 `http://127.0.0.1:8765/mcp`. The listener binds to loopback.
-`agent.harness.api_key` authenticates model requests.
+Model requests use the selected harness's API key or Codex login.
 
 | Tool | Behavior |
 | --- | --- |

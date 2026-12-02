@@ -47,10 +47,10 @@ collection = dict(
 )
 ```
 
-[ARX X5 task-set collection](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/02_collection/arx_x5_tasks_set.py)
-and [dual Piper task-set collection](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/02_collection/dual_agilex_piper_tasks_set.py)
+[ARX X5 task-set collection](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/02_collection/arx_x5_tasks_set.py)
+and [dual Piper task-set collection](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/02_collection/dual_agilex_piper_tasks_set.py)
 are maintained config examples.
-[`examples/task_sets/dual_yam_pickplace_example`](https://github.com/Noietch/EVA-CLIENT/tree/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/task_sets/dual_yam_pickplace_example)
+[`examples/task_sets/dual_yam_pickplace_example`](https://github.com/Noietch/EVA-CLIENT/tree/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/task_sets/dual_yam_pickplace_example)
 is a small complete plan (four tasks, two scenes, ten slots): three tasks carry a
 `reference_image` photo and one has none. It works as a template or as
 `collection.task_set_dir`. Inline `collection.tasks` remains available for
@@ -192,7 +192,7 @@ a text placeholder. The runtime does not discover a photo from a legacy
 {: #slot-order-progress-and-retakes }
 
 The console and dataset tools use one slot planner in
-[`scene_plan.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/src/core/utils/scene_plan.py). Order is scene → task → round:
+[`scene_plan.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/src/core/utils/scene_plan.py). Order is scene → task → round:
 
 1. Scenes follow the parsed scene order.
 2. With `task_order: spatial` (the default), tasks sort by first-mentioned hand

@@ -1,4 +1,4 @@
 {% assign hw_source = site.data.eva.source %}{% include eva/model-viewer.html %}
 <div class="hardware-list">
-{% for robot in site.data.eva.robots %}<div><button type="button" data-pick="{{ robot.adapter }}" aria-label="3D · {{ robot.name }}"><img loading="lazy" alt="" width="120" height="90" src="{{ '/projects/eva-client/media/hardware/' | relative_url }}{{ robot.adapter }}.svg"><strong>{{ robot.name }}</strong></button><a href="{{ hw_source.repository }}/tree/{{ hw_source.revision }}/examples/hardware/{{ robot.adapter }}/"><code>{{ robot.key }}</code></a></div>{% endfor %}
+{% for robot in site.data.eva.robots %}<div id="model-{{ robot.adapter }}"><a class="model-link" data-pick="{{ robot.adapter }}" href="#model-{{ robot.adapter }}"><img loading="lazy" alt="" width="120" height="90" src="{{ '/projects/eva-client/media/hardware/' | relative_url }}{{ robot.adapter }}.webp"><strong>{{ robot.name }}</strong></a><a class="adapter-link" href="{{ hw_source.repository }}/tree/{{ hw_source.revision }}/examples/hardware/{{ robot.adapter }}/"><code>{{ robot.key }}</code></a></div>{% endfor %}
 </div>

@@ -28,7 +28,7 @@ open the task reference photo, cameras, robot replay, and charts.
 {: #evaluation-and-scene-plans }
 
 Inherit a deploy preset and
-[`configs/00_base/evaluation.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/configs/00_base/evaluation.py), then fill
+[`configs/00_base/evaluation.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/configs/00_base/evaluation.py), then fill
 `eval_cfg`. Each checkpoint contains a name, a deploy `config` path relative to
 the evaluation preset, a `port`, and an optional `host` (default `127.0.0.1`).
 The loader resolves each deploy config independently and overrides its policy

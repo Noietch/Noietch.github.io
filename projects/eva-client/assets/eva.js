@@ -85,7 +85,6 @@
     cover.hidden = false;
     cover.addEventListener('click', startFilm);
     film.addEventListener('play', () => { cover.hidden = true; });
-    document.querySelector('[data-play-film]').addEventListener('click', startFilm);
     const player = document.querySelector('#hardware-video');
     const choices = [...document.querySelectorAll('[data-demo]')];
     choices.forEach(clip => clip.addEventListener('click', event => {

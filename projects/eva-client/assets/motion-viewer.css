@@ -1,0 +1,22 @@
+.hero-model { align-self: center; min-width: 0; }
+.model-viewer { position: relative; min-width: 0; }
+.model-stage { position: relative; aspect-ratio: 1.39; min-height: 165px; }
+.model-stage canvas, .model-poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.model-poster { object-fit: contain; }
+.model-stage canvas { opacity: 0; cursor: grab; outline-offset: -3px; }
+.model-stage canvas:active { cursor: grabbing; }
+.model-viewer.ready canvas { opacity: 1; }
+.model-viewer.ready .model-poster { visibility: hidden; }
+.robot-card { min-width: 0; background: #fdfdfc; border-right: 1px solid #ccc; border-bottom: 1px solid #ccc; padding: .8rem 1rem 1rem; }
+.robot-card .model-link, .hardware-list .model-link { display: block; width: 100%; padding: 0; text-align: left; background: transparent; border: 0; text-decoration: none; }
+.robot-card .robot-art { display: block; }
+.robot-card .model-link:hover b, .hardware-list .model-link:hover strong { text-decoration: underline; text-underline-offset: .2rem; }
+.robot-card b { display: block; }
+.robot-grid .adapter-link { display: inline; border: 0; padding: 0; color: #666; background: none; font-size: .82rem; text-decoration: underline; text-underline-offset: .16rem; }
+.hardware-list { margin: 1rem 0 2rem; }
+.hardware-list > div { min-width: 0; border: 1px solid var(--line); border-radius: .6rem; padding: .55rem .9rem .8rem; }
+.hardware-list .model-link { display: flex; align-items: center; gap: .6rem; }
+.hardware-list img { width: 38%; max-height: 6rem; object-fit: contain; }
+.hardware-list .adapter-link { display: inline-flex; padding: .1rem 0; border: 0; text-decoration: underline; text-underline-offset: .18rem; }
+@media (min-width: 768px) { .prose .model-stage { aspect-ratio: 2.05; } }
+@media (max-width: 760px) { .hero-model { margin-top: .95rem; } .hero-model .model-stage { aspect-ratio: 1.75; } }

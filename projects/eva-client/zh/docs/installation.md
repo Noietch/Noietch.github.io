@@ -19,7 +19,7 @@ EVA 应用需要 **Python 3.11**（`>=3.11,<3.12`）。它的运行环境与 `ex
 ```bash
 git clone https://github.com/Noietch/EVA-CLIENT.git
 cd EVA-CLIENT
-git switch --detach 270bc37697be
+git switch --detach 6a8c71ee7ba2
 uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python -e ".[dev]"
 ```
@@ -34,7 +34,7 @@ uv pip install --python .venv/bin/python -e ".[dev]"
 | `viz` | `fast-simplification`，用于网格简化 |
 | `agent` | 本地机器人 MCP 服务及智能体运行环境 |
 
-硬件 SDK、CAN 驱动、ROS 包和相机 SDK 都属于各自的硬件环境。在配置启动器之前，请先阅读[硬件指南](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/SUPPOTED_HARDWARE.md)以及对应机器人的 README。根项目没有 `franka`、`arx`、`ur5e` 或 `camera` 这些 extra。
+硬件 SDK、CAN 驱动、ROS 包和相机 SDK 都属于各自的硬件环境。在配置启动器之前，请先阅读[硬件指南](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/SUPPOTED_HARDWARE.md)以及对应机器人的 README。根项目没有 `franka`、`arx`、`ur5e` 或 `camera` 这些 extra。
 
 ## 通信层依赖
 {: #transport-requirements }

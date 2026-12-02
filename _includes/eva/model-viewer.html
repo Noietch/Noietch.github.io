@@ -1,15 +1,7 @@
 {% assign model_base = '/projects/eva-client/media/hardware/' | relative_url %}
-{% assign zh_model = false %}{% if page.lang == 'zh' %}{% assign zh_model = true %}{% endif %}
-<div class="model-viewer" data-model-viewer data-root="{{ model_base }}">
+<div class="model-viewer" data-model-viewer data-root="{{ model_base }}"{% if page.topic == 'add-robot' %} data-catalog{% endif %}>
   <div class="model-stage">
-    <img class="model-poster" src="{{ model_base }}franka.svg" alt="Dual Franka" width="1200" height="900">
-    <canvas tabindex="0" aria-label="{% if zh_model %}机器人三维视图，方向键可旋转{% else %}3D robot view. Use arrow keys to rotate{% endif %}"></canvas>
-    <span class="model-state" role="status"></span>
+    <img class="model-poster" src="{{ model_base }}yam.webp" alt="Dual YAM" width="960" height="720">
+    <canvas tabindex="0" role="img" aria-label="{% if page.lang == 'zh' %}Dual YAM，循环播放第 001599 条关节轨迹{% else %}Dual YAM playing trajectory 001599 on a loop{% endif %}"></canvas>
   </div>
-  <div class="model-tools">
-    <label class="model-choice"><select aria-label="{% if zh_model %}选择机器人{% else %}Select robot{% endif %}">{% for model in site.data.eva.robots %}<option value="{{ model.adapter }}"{% if model.adapter == 'franka' %} selected{% endif %}>{{ model.name }}</option>{% endfor %}</select></label>
-    <button type="button" data-spin aria-pressed="false" aria-label="{% if zh_model %}自动旋转{% else %}Auto rotate{% endif %}" title="{% if zh_model %}自动旋转{% else %}Auto rotate{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 8.5C3.9 9.2 2 10.4 2 12c0 2.3 4.6 4.2 10 4.2s10-1.9 10-4.2c0-1.6-2-2.9-5.5-3.6M8 5l3.5 3.5L8 12"/></svg></button>
-    <button type="button" data-reset aria-label="{% if zh_model %}复位视角{% else %}Reset view{% endif %}" title="{% if zh_model %}复位视角{% else %}Reset view{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.4 7M3 4v7h7"/></svg></button>
-  </div>
-  <p class="model-hint">{% if zh_model %}拖动旋转 · 滚动或双指缩放{% else %}Drag to rotate · Scroll or pinch to zoom{% endif %}</p>
 </div>

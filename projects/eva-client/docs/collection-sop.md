@@ -50,7 +50,7 @@ Each task is shown to the operator in one of two ways:
   only.
 
 Start from
-[`examples/task_sets/dual_yam_pickplace_example`](https://github.com/Noietch/EVA-CLIENT/tree/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/task_sets/dual_yam_pickplace_example):
+[`examples/task_sets/dual_yam_pickplace_example`](https://github.com/Noietch/EVA-CLIENT/tree/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/task_sets/dual_yam_pickplace_example):
 four tasks, two scenes, ten slots, three tasks with a photo and one without.
 
 Before the campaign:

@@ -38,7 +38,7 @@ control_channel = dict(
 | `{"query":"status"}` | `{"ok":true,"data":{...}}` |
 | 无效请求或不允许的命令 | `{"ok":false,"error":"..."}` |
 
-只允许 [`command_catalog.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/src/core/app/command_catalog.py) 中的 `web:*` 命令。`tab_switch` 会更新当前控制台页面并将对应的切换动作入队。触觉反馈会直接发送给 VR 客户端。带 `clip_id` 的 `web:start` 会先校验并绑定一次评测尝试，再将其入队。其他受支持的命令进入共享队列。
+只允许 [`command_catalog.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/src/core/app/command_catalog.py) 中的 `web:*` 命令。`tab_switch` 会更新当前控制台页面并将对应的切换动作入队。触觉反馈会直接发送给 VR 客户端。带 `clip_id` 的 `web:start` 会先校验并绑定一次评测尝试，再将其入队。其他受支持的命令进入共享队列。
 
 ## 命令
 {: #commands }
@@ -124,7 +124,7 @@ web:haptic:right:0.6:80
 | `config` | 机器人 / 通信层、任务、模式、推理策略、评测 / RL 配置以及命令元数据 |
 | `frame` | 最新的可视化帧、qpos 和相机键 |
 
-[`eva_ctl.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/control_channel/eva_ctl.py) 提供了一个 REQ 客户端：
+[`eva_ctl.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/control_channel/eva_ctl.py) 提供了一个 REQ 客户端：
 
 ```bash
 .venv/bin/python examples/control_channel/eva_ctl.py query config
@@ -140,4 +140,4 @@ web:haptic:right:0.6:80
 ## 扩展命令目录
 {: #extending-the-catalog }
 
-在 [`run.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/src/core/app/run.py) 中实现对应的状态机分支，并在共享命令目录中添加该命令的条目。命令目录同时提供 ZMQ 白名单和控制台快捷键元数据。需要像 HTTP 那样修改上下文的命令，还必须在 [`control_channel.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/src/core/app/control_channel.py) 中实现相应的绑定；仅仅把字符串放入队列，并不能复现 HTTP 处理函数对元数据的写入。
+在 [`run.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/src/core/app/run.py) 中实现对应的状态机分支，并在共享命令目录中添加该命令的条目。命令目录同时提供 ZMQ 白名单和控制台快捷键元数据。需要像 HTTP 那样修改上下文的命令，还必须在 [`control_channel.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/src/core/app/control_channel.py) 中实现相应的绑定；仅仅把字符串放入队列，并不能复现 HTTP 处理函数对元数据的写入。

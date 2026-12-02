@@ -40,7 +40,7 @@ source_file: "docs/zh/data_collection_sop.md"
 - **带照片。** 在 `tasks.csv` 中将 `reference_image` 设为预期布置的照片。操作员在录制前按照片摆好桌面。
 - **不带照片。** 将 `reference_image` 留空。操作员只能看到任务 prompt。
 
-可以从 [`examples/task_sets/dual_yam_pickplace_example`](https://github.com/Noietch/EVA-CLIENT/tree/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/task_sets/dual_yam_pickplace_example) 开始：四个任务、两个场景、十个槽位，其中三个任务带照片，一个不带。
+可以从 [`examples/task_sets/dual_yam_pickplace_example`](https://github.com/Noietch/EVA-CLIENT/tree/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/task_sets/dual_yam_pickplace_example) 开始：四个任务、两个场景、十个槽位，其中三个任务带照片，一个不带。
 
 整场采集开始前：
 

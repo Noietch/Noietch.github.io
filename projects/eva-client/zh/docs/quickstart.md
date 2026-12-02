@@ -10,7 +10,7 @@ source_file: "docs/zh/quick-start.md"
 ---
 
 请在仓库根目录下、使用已有的应用环境运行以下命令。
-`eva` 入口的实现位于 [`src/main.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/src/main.py)。
+`eva` 入口的实现位于 [`src/main.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/src/main.py)。
 
 ## 从 DEVICE 页开始
 {: #start-with-device }
@@ -92,14 +92,14 @@ SIM 录制（EVA-SIM，即将发布）和场景规划分别见[录制](../record
 
 | 机器人 | 默认通信层 | 启动脚本 / 说明 |
 |-------|-------------------|-------------------------|
-| AgileX Piper | `ros1` | [`run_agilex_ros.sh`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/agilex_piper/run_agilex_ros.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/agilex_piper/README.md) |
-| Galaxea R1 Lite | `ros2` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/r1_lite/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/r1_lite/README.md) |
-| ARX R5 | `zmq` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/arx_r5/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/arx_r5/README.md) |
-| ARX X5 | `zmq` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/arx_x5/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/arx_x5/README.md) |
-| Dual Franka | `zmq` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/franka/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/franka/README.md) |
-| UR5e | `zmq` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/ur5e/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/ur5e/README.md) |
-| AgiBot G2 | `zmq` | [`node.py`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/agibot_g2/node.py)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/agibot_g2/README.md) |
-| Dual YAM | `zmq` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/yam/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/270bc37697be79b16e2ff473c26f036f13ab02b8/examples/hardware/yam/README.md) |
+| AgileX Piper | `ros1` | [`run_agilex_ros.sh`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/agilex_piper/run_agilex_ros.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/agilex_piper/README.md) |
+| Galaxea R1 Lite | `ros2` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/r1_lite/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/r1_lite/README.md) |
+| ARX R5 | `zmq` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/arx_r5/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/arx_r5/README.md) |
+| ARX X5 | `zmq` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/arx_x5/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/arx_x5/README.md) |
+| Dual Franka | `zmq` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/franka/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/franka/README.md) |
+| UR5e | `zmq` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/ur5e/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/ur5e/README.md) |
+| AgiBot G2 | `zmq` | [`node.py`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/agibot_g2/node.py)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/agibot_g2/README.md) |
+| Dual YAM | `zmq` | [`run_hardware.sh`](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/yam/run_hardware.sh)，[说明](https://github.com/Noietch/EVA-CLIENT/blob/6a8c71ee7ba2c935fe3557e20b0f5cac9cfcb0d1/examples/hardware/yam/README.md) |
 
 Fake 模式下所有已注册机器人都使用 `zmq`。其相机和动力学都是合成的，不能说明实体硬件已经就绪。
 
