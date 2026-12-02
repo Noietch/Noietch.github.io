@@ -1,0 +1,24 @@
+- id: start
+  en: Getting started
+  zh: 入门
+  topics: [introduction, installation, quickstart, consoles]
+- id: hardware
+  en: Hardware
+  zh: 硬件
+  topics: [add-robot, console-manual, transport]
+- id: collection
+  en: Data collection
+  zh: 数据采集
+  topics: [collection-sop, scene-plans, console-collect, console-dashboard, recording, console-replay]
+- id: deploy
+  en: Policy deployment
+  zh: 策略部署
+  topics: [console-debug, backends, strategies, action-spaces, agent]
+- id: evaluate
+  en: Evaluation
+  zh: 评测
+  topics: [console-eval, console-view, console-rl]
+- id: reference
+  en: Reference
+  zh: 参考
+  topics: [concepts, configuration, cli, control-channel, development]

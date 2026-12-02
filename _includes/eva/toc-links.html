@@ -1,0 +1,5 @@
+{% if page.kind == 'guide' %}
+{% for group in site.data.eva.navigation %}<a href="#{{ group.id }}">{{ group[lang] }}</a>{% endfor %}
+{% else %}
+{% for section in page.sections %}<a class="{{ section.level }}" href="#{{ section.id | escape }}">{{ section.title | escape }}</a>{% endfor %}
+{% endif %}

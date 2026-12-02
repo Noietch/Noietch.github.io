@@ -1,0 +1,43 @@
+{%- assign lang = page.lang -%}
+{%- assign ui = site.data.eva.ui[lang] -%}
+{%- assign base = '/projects/eva-client' | relative_url -%}
+{%- assign source = site.data.eva.source -%}
+{%- assign code_url = source.repository | append: '/tree/' | append: source.revision -%}
+{%- assign home = base | append: '/' -%}
+{%- assign alt_home = base | append: '/zh/' -%}
+{%- assign alt_lang = 'zh-CN' -%}
+{%- if lang == 'zh' -%}
+  {%- assign home = base | append: '/zh/' -%}
+  {%- assign alt_home = base | append: '/' -%}
+  {%- assign alt_lang = 'en' -%}
+{%- endif -%}
+{%- assign docs = home | append: 'docs/' -%}
+{%- assign alternate = alt_home -%}
+{%- unless page.kind == 'home' -%}
+  {%- assign alternate = alt_home | append: 'docs/' -%}
+  {%- if page.topic -%}{%- assign alternate = alternate | append: page.topic | append: '/' -%}{%- endif -%}
+{%- endunless -%}
+<!doctype html>
+<html lang="{% if lang == 'zh' %}zh-CN{% else %}en{% endif %}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title | escape }}{% unless page.kind == 'home' %} | EVA-Client{% endunless %}</title>
+<meta name="description" content="{{ page.summary | default: page.description | strip_html | escape }}">
+<meta name="theme-color" content="#fafafa"><meta name="color-scheme" content="light">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<link rel="alternate" hreflang="{{ alt_lang }}" href="{{ alternate | absolute_url }}">
+<link rel="icon" href="{{ base }}/assets/eva.svg" type="image/svg+xml">
+<link rel="preload" href="{{ base }}/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ base }}/assets/base.css">
+<link rel="stylesheet" href="{{ base }}/assets/{% if page.kind == 'home' %}home{% else %}docs{% endif %}.css">
+<meta property="og:title" content="{{ page.title | escape }}{% unless page.kind == 'home' %} | EVA-Client{% endunless %}">
+<meta property="og:description" content="{{ page.summary | default: page.description | strip_html | escape }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+<meta property="og:image" content="{{ site.url }}{{ base }}/media/overview.jpg">
+<script src="{{ base }}/assets/eva.js" defer></script>
+{% if page.kind == 'home' or page.topic == 'add-robot' %}<link rel="stylesheet" href="{{ base }}/assets/viewer.css"><script type="module" src="{{ base }}/assets/viewer.js"></script>{% endif %}
+</head>
+<body data-assets="{{ base }}/assets" data-copy="{{ ui.copy }}" data-copied="{{ ui.copied }}">
+<a class="skip" href="#main">{{ ui.skip }}</a>
+{% if page.kind == 'home' %}{% include eva/home.html %}{% else %}{% include eva/docs.html %}{% endif %}
+</body></html>

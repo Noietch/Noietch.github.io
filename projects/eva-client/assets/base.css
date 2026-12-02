@@ -1,0 +1,40 @@
+@font-face {
+  font-family: Inter;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --ink: #191919;
+  --muted: #686868;
+  --paper: #fff;
+  --panel: #fafafa;
+  --line: #e1e1e1;
+  --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font: 100%/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button, summary { cursor: pointer; }
+button { border: 0; background: none; }
+:focus-visible { outline: 2px solid #555; outline-offset: 3px; }
+[hidden] { display: none !important; }
+img, video { max-width: 100%; display: block; }
+figure { margin: 0; }
+.icon { width: 1.05em; height: 1.05em; display: inline-block; flex: none; vertical-align: middle; }
+.brand { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; white-space: nowrap; font-weight: 700; letter-spacing: -.055em; }
+.icon-btn { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: .4rem; border-radius: .4rem; color: var(--muted); }
+.icon-btn:hover { background: #eaeaea; color: var(--ink); }
+.skip { position: fixed; top: .6rem; left: .75rem; z-index: 120; transform: translateY(-180%); background: white; padding: .65rem 1rem; border: 1px solid var(--ink); border-radius: .4rem; }
+.skip:focus { transform: none; }
+.code-block { position: relative; min-width: 0; margin: 1.25em 0; }
+.code-block pre { margin: 0; padding: 1rem 2.6rem 1rem 1rem; overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: .75rem; tab-size: 4; }
+.code-block pre, .code-block code { font: .85rem/1.45 var(--mono); }
+.copy-btn { position: absolute; right: .5rem; top: .5rem; width: 1.8rem; height: 1.8rem; background: var(--panel); }
+::selection { color: #151515; background: #dedede; }

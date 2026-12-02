@@ -1,0 +1,65 @@
+{% assign t = site.data.eva.home[lang] %}
+{% assign anchors = 'hardware,collection,method,deployment,evaluation,start' | split: ',' %}
+<header class="project-head"><div class="shell">
+  {% include eva/brand.html %}
+  <button class="icon-btn home-menu" aria-expanded="false" aria-controls="home-nav" aria-label="{{ ui.toggle }}">{% include eva/icon.html name="menu" %}</button>
+  <nav id="home-nav">{% for anchor in anchors %}<a href="#{{ anchor }}">{{ t.nav[forloop.index0] }}</a>{% endfor %}<a href="{{ docs }}">{{ ui.docs }}</a></nav>
+  <a class="locale" href="{{ alternate }}" hreflang="{{ alt_lang }}" data-language>{% include eva/icon.html name="language" %}{{ ui.lang }}</a>
+</div></header>
+<main id="main">
+<section class="shell hero">
+  <div class="hero-copy">
+    <h1>EVA-Client</h1>
+    <p class="subtitle">{% if lang == "zh" %}面向真实机器人的<br>数据采集、策略推理与部署。{% else %}{{ t.subtitle }}{% endif %}</p>
+    <p class="byline"><a href="{{ '/' | relative_url }}">Heqing Yang{% if lang == "en" %} et al.{% else %} 等{% endif %}</a> <span>·</span> CoLab, Beihang University</p>
+    <p class="lead">{{ t.lead }}</p>
+    <div class="actions">
+      <a class="button primary" href="{{ docs }}">{% include eva/icon.html name="book" %}{{ t.guide }}</a>
+      <a class="button" href="#film" data-play-film>{% include eva/icon.html name="play" %}{{ t.film }}</a>
+      <a class="button" href="https://arxiv.org/abs/2607.02646">{% include eva/icon.html name="paper" %}{{ t.paper }}</a>
+      <a class="button" href="{{ source.repository }}">{% include eva/icon.html name="code" %}{{ t.code }}</a>
+    </div>
+  </div>
+  <div class="hero-model">{% include eva/model-viewer.html %}</div>
+</section>
+<div class="shell overview"><figure id="film"><div class="film-frame"><video controls playsinline preload="none" poster="{{ base }}/media/overview.jpg" width="1920" height="1080" aria-label="{{ t.overview }}"><source src="{{ base }}/media/overview.mp4" type="video/mp4"><a href="{{ base }}/media/overview.mp4">MP4</a></video><button type="button" class="film-cover" hidden aria-label="{{ t.film }}"><span><img src="{{ base }}/media/robots/ur.jpg" alt=""><small>{% if lang == 'zh' %}真机现场{% else %}On the robot{% endif %}</small></span><span><img src="{{ base }}/media/console/debug.webp" alt=""><small>{% if lang == 'zh' %}控制台{% else %}Console{% endif %}</small></span><i>{% include eva/icon.html name="play" %}</i></button></div><figcaption><span>{{ t.overview }} · 2026.07</span><span>01:51 · 1080p</span></figcaption></figure>
+<dl class="stats">{% assign numbers = '8,4,7,5' | split: ',' %}{% for stat in t.stats %}<div><dt>{{ stat }}</dt><dd>{{ numbers[forloop.index0] }}</dd></div>{% endfor %}</dl></div>
+<section class="section" id="hardware"><div class="shell">
+  <div class="section-head"><h2>{{ t.hardware }}</h2><p>{{ t.hardware_desc }}</p></div>
+  <div class="robot-grid">{% for robot in site.data.eva.robots %}<div class="robot-card"><button type="button" data-pick="{{ robot.adapter }}" aria-label="3D · {{ robot.name }}"><span class="robot-art"><img src="{{ base }}/media/hardware/{{ robot.adapter }}.svg" alt="" loading="lazy" width="300" height="225"></span><b>{{ robot.name }}</b></button><a href="{{ code_url }}/examples/hardware/{{ robot.adapter }}/">{{ robot[lang] }}</a></div>{% endfor %}</div>
+  <a class="text-link" href="{{ docs }}add-robot/">{{ t.hardware_link }}</a>
+</div></section>
+<section class="section" id="collection"><div class="shell">
+  <div class="section-head"><h2>{{ t.collect }}</h2><p>{{ t.collect_desc }}</p></div>
+  <div class="screen-pair">
+    <figure><a href="{{ docs }}console-collect/"><img src="{{ base }}/media/console/collect-scene.webp" loading="lazy" alt="COLLECT" width="1440" height="900"></a><figcaption>{{ t.scene_caption }}</figcaption></figure>
+    <figure><a href="{{ docs }}console-dashboard/"><img src="{{ base }}/media/console/dashboard-overview.webp" loading="lazy" alt="DASHBOARD" width="1440" height="900"></a><figcaption>{{ t.dashboard_caption }}</figcaption></figure>
+  </div><div class="resource-links"><a href="{{ docs }}collection-sop/">{{ t.plan }}</a><a href="{{ docs }}recording/">{{ t.record }}</a><a href="{{ docs }}console-dashboard/">{{ t.dashboard }}</a></div>
+</div></section>
+<section class="section" id="method"><div class="shell">
+  <div class="section-head"><h2>{{ t.method }}</h2><p>{{ t.method_desc }}</p></div>
+  <div class="method-grid">{% assign paths = 'transport,backends,strategies,action-spaces' | split: ',' %}{% for path in paths %}<div><h3><a href="{{ docs }}{{ path }}/">{{ t.steps[forloop.index0] }}</a></h3><p>{{ t.step_text[forloop.index0] }}</p></div>{% endfor %}</div>
+</div></section>
+<section class="section" id="deployment"><div class="shell">
+  <div class="section-head"><h2>{{ t.deploy }}</h2><p>{{ t.deploy_desc }}</p></div>
+  <div class="demo-gallery"><div class="demo-list" aria-label="{{ t.gallery }}">{% for robot in site.data.eva.robots %}{% if robot.video %}<a href="{{ base }}/media/robots/{{ robot.video }}.mp4" data-demo data-poster="{{ base }}/media/robots/{{ robot.video }}.jpg"{% if forloop.first %} aria-current="true"{% endif %}><b>{{ robot.name }}</b><small>{{ robot.key }}</small></a>{% endif %}{% endfor %}</div>
+  <figure><video id="hardware-video" controls playsinline preload="none" poster="{{ base }}/media/robots/agilex.jpg" width="1280" height="720" aria-label="AgileX Piper"><source src="{{ base }}/media/robots/agilex.mp4" type="video/mp4"></video><figcaption><span data-robot-label>AgileX Piper</span><span>{{ t.run }}</span></figcaption></figure></div>
+  <a class="text-link" href="{{ docs }}console-debug/">{{ t.debug }}</a>
+</div></section>
+<section class="section" id="evaluation"><div class="shell">
+  <div class="section-head"><h2>{{ t.eval }}</h2><p>{{ t.eval_desc }}</p></div>
+  <div class="screen-pair">{% assign eval_clips = 'eval,result' | split: ',' %}{% for clip in eval_clips %}<figure><video playsinline controls preload="none" poster="{{ base }}/media/console/{{ clip }}.jpg" aria-label="{{ clip | upcase }}"><source src="{{ base }}/media/console/{{ clip }}.mp4" type="video/mp4"></video><figcaption><span>{{ clip | upcase }}</span><span>{{ ui.earlier }}</span></figcaption></figure>{% endfor %}</div>
+  <div class="resource-links"><a href="{{ docs }}console-eval/">{{ t.trials }}</a><a href="{{ docs }}console-view/">{{ t.results }}</a><a href="{{ docs }}console-rl/">{{ t.rl }}</a></div>
+</div></section>
+<section class="section" id="start"><div class="shell">
+  <div class="section-head"><h2>{{ t.get_started }}</h2><p>{{ t.start_desc }}</p></div>
+  <div class="start-grid"><div class="code-block"><pre><code>git clone https://github.com/Noietch/EVA-CLIENT.git
+cd EVA-CLIENT
+git switch --detach {{ source.revision | truncate: 12, '' }}
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python -e ".[dev]"
+.venv/bin/eva --language {{ lang }}</code></pre></div><div class="start-links"><a href="{{ docs }}installation/">{{ t.install }}</a><a href="{{ docs }}quickstart/">{{ t.quick }}</a><a href="{{ docs }}agent/">{{ t.agents }}</a><a href="{{ base }}/paper/EVA_Client_Report.pdf">{{ t.report }}</a><a href="{{ base }}/slides.zh.html" hreflang="zh-CN">{{ t.slides }}</a></div></div>
+  <details class="citation"><summary>{{ t.citation }}</summary><div class="code-block"><pre><code>{% include eva/citation.bib %}</code></pre></div></details>
+</div></section>
+</main>
+<footer class="project-foot"><div class="shell"><a href="{{ '/' | relative_url }}">{{ t.personal }}</a><a href="{{ code_url }}">{{ ui.source }} · {{ source.revision | truncate: 7, '' }}</a></div></footer>

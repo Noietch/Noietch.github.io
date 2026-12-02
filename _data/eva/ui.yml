@@ -1,0 +1,46 @@
+en:
+  docs: Documentation
+  search: Search
+  search_hint: Search the documentation
+  empty: No results
+  loading: Loading…
+  error: Search could not load. Open the documentation index.
+  contents: On this page
+  navigation: Browse documentation
+  toggle: Toggle navigation
+  hide_sidebar: Toggle sidebar
+  home: Project home
+  lang: 中文
+  next: Next
+  previous: Previous
+  copy: Copy
+  copied: Copied
+  close: Close
+  skip: Skip to content
+  source: Source
+  hardware: Hardware examples
+  earlier: Earlier console recording
+  repo: GitHub repository
+zh:
+  docs: 文档
+  search: 搜索
+  search_hint: 搜索文档
+  empty: 没有找到结果
+  loading: 正在加载…
+  error: 搜索未能加载，可打开文档目录。
+  contents: 本页目录
+  navigation: 浏览文档
+  toggle: 展开或收起导航
+  hide_sidebar: 展开或收起侧栏
+  home: 项目首页
+  lang: English
+  next: 下一篇
+  previous: 上一篇
+  copy: 复制
+  copied: 已复制
+  close: 关闭
+  skip: 跳到正文
+  source: 源码
+  hardware: 硬件示例
+  earlier: 早期版本控制台录像
+  repo: GitHub 仓库

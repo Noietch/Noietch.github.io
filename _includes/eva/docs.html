@@ -1,0 +1,42 @@
+{% assign topics = site.data.eva.topics[lang] %}
+<div class="doc-layout" id="reader">
+  <div class="mobile-bar">{% include eva/brand.html %}<button data-search class="icon-btn" aria-label="{{ ui.search }}">{% include eva/icon.html name="search" %}</button><button id="menu-toggle" class="icon-btn" aria-controls="doc-sidebar" aria-expanded="false" aria-label="{{ ui.toggle }}">{% include eva/icon.html name="menu" %}</button></div>
+  <aside class="sidebar" id="doc-sidebar" aria-label="{{ ui.navigation }}">
+    <div class="sidebar-inner">
+      <div class="sidebar-controls">
+        <div class="brand-row">{% include eva/brand.html %}<button class="icon-btn" data-sidebar-toggle aria-label="{{ ui.hide_sidebar }}">{% include eva/icon.html name="sidebar" %}</button></div>
+        <button data-search class="search-trigger">{% include eva/icon.html name="search" %}{{ ui.search }}<span><kbd data-modifier>⌘</kbd><kbd>K</kbd></span></button>
+      </div>
+      <nav class="page-nav" aria-label="{{ ui.docs }}">
+        <a href="{{ docs }}"{% if page.kind == 'guide' %} aria-current="page"{% endif %}>{{ ui.docs }}</a>
+        {% for group in site.data.eva.navigation %}<p>{{ group[lang] }}</p>
+        {% for id in group.topics %}{% assign topic = topics[id] %}<a href="{{ topic.url | relative_url }}"{% if id == page.topic %} aria-current="page"{% endif %}>{{ topic.title }}</a>{% endfor %}{% endfor %}
+      </nav>
+      <div class="sidebar-footer"><a href="{{ home }}">{{ ui.home }}</a><a href="{{ alternate }}" hreflang="{{ alt_lang }}" data-language>{% include eva/icon.html name="language" %}{{ ui.lang }}</a></div>
+    </div>
+  </aside>
+  <button class="scrim" id="dismiss-menu" aria-label="{{ ui.close }}" tabindex="-1" hidden></button>
+  <button class="restore icon-btn" data-sidebar-toggle aria-label="{{ ui.hide_sidebar }}" hidden>{% include eva/icon.html name="sidebar" %}</button>
+  <main class="reading" id="main">
+    <details class="compact-toc"><summary>{% include eva/icon.html name="toc" %}{{ ui.contents }}</summary><nav>{% include eva/toc-links.html %}</nav></details>
+    <article class="doc-article">
+      <h1>{{ page.title | escape }}</h1><p class="summary">{{ page.summary }}</p>
+      <div class="prose">
+      {% if page.kind == 'guide' %}
+        {% for group in site.data.eva.navigation %}<h2 id="{{ group.id }}">{{ group[lang] }}</h2><div class="guide-grid">{% for id in group.topics %}{% assign topic = topics[id] %}<a href="{{ topic.url | relative_url }}"><strong>{{ topic.title }}</strong><span>{{ topic.summary }}</span></a>{% endfor %}</div>{% endfor %}
+      {% else %}
+        {% if page.screenshot %}<figure class="console-shot"><a href="{{ base }}/media/console/{{ page.screenshot }}.webp" aria-label="{{ page.title }}"><img alt="{{ page.title }}" src="{{ base }}/media/console/{{ page.screenshot }}.webp" width="1440" height="900"></a></figure>{% endif %}
+        {{ content }}
+        {% if page.demo %}<figure class="doc-film"><video controls playsinline preload="none" poster="{{ base }}/media/console/{{ page.demo }}.jpg" aria-label="{{ page.title }}"><source src="{{ base }}/media/console/{{ page.demo }}.mp4" type="video/mp4"><a href="{{ base }}/media/console/{{ page.demo }}.mp4">MP4</a></video><figcaption>{{ ui.earlier }} · {{ page.demo | upcase }}</figcaption></figure>{% endif %}
+      {% endif %}
+      </div>
+      {% if page.source_file %}<p class="source-note"><a href="{{ source.repository }}/blob/{{ source.revision }}/{{ page.source_file }}">{{ ui.source }} · {{ source.revision | truncate: 7, '' }}</a></p>{% endif %}
+      <nav class="pager" aria-label="{{ ui.navigation }}">{% if page.previous %}<a href="{{ page.previous.url | relative_url }}"><small>{{ ui.previous }}</small><b>{{ page.previous.title }}</b></a>{% endif %}{% if page.following %}<a class="next" href="{{ page.following.url | relative_url }}"><small>{{ ui.next }}</small><b>{{ page.following.title }}</b></a>{% endif %}</nav>
+    </article>
+  </main>
+  <aside class="toc"><div class="toc-inner"><p>{% include eva/icon.html name="toc" %}{{ ui.contents }}</p><nav aria-label="{{ ui.contents }}">{% include eva/toc-links.html %}</nav></div></aside>
+</div>
+<dialog id="doc-search" data-index="{{ docs }}search.json" data-guide="{{ docs }}" data-empty="{{ ui.empty }}" data-loading="{{ ui.loading }}" data-error="{{ ui.error }}">
+<div class="search-line">{% include eva/icon.html name="search" %}<input type="search" placeholder="{{ ui.search_hint }}" aria-label="{{ ui.search_hint }}" autocomplete="off"><button class="icon-btn" data-close aria-label="{{ ui.close }}">{% include eva/icon.html name="close" %}</button></div>
+<div class="search-results" aria-live="polite"></div>
+</dialog>

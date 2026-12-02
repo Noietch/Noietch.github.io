@@ -1,0 +1,8 @@
+- {name: AgileX Piper, adapter: agilex_piper, key: agilex_piper, video: agilex, en: Dual 6-axis arms, zh: 双六轴机械臂}
+- {name: ARX R5, adapter: arx_r5, key: arx_r5, video: arx, en: Dual 6-axis arms, zh: 双六轴机械臂}
+- {name: ARX X5, adapter: arx_x5, key: arx_x5, en: Dual 6-axis arms, zh: 双六轴机械臂}
+- {name: Dual Franka, adapter: franka, key: dual_franka, video: franka, en: Dual 7-axis Panda arms, zh: 双七轴 Panda 机械臂}
+- {name: Galaxea R1 Lite, adapter: r1_lite, key: r1_lite, video: r1lite, en: Dual arms on a torso, zh: 带躯干的双臂机器人}
+- {name: UR5e, adapter: ur5e, key: ur5e, video: ur, en: Single 6-axis arm, zh: 单六轴机械臂}
+- {name: AgiBot G2, adapter: agibot_g2, key: agibot_g2, video: agibot, en: 24-DoF humanoid configuration, zh: 24 自由度人形配置}
+- {name: Dual YAM, adapter: yam, key: dual_yam, en: Dual follower arms with leader teleoperation, zh: 支持主从遥操作的双臂平台}

@@ -1,0 +1,7 @@
+---
+layout: null
+lang: "zh"
+permalink: "/projects/eva-client/zh/docs/search.json"
+sitemap: false
+---
+{{ site.data.eva.search[page.lang] | jsonify }}

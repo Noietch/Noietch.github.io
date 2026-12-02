@@ -1,0 +1,26 @@
+<svg width="256" height="256" viewBox="37 37 182 182" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="piece" x1="70" y1="58" x2="196" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0"    stop-color="#c4c4c4"/>
+      <stop offset="0.45" stop-color="#9a9a9a"/>
+      <stop offset="1"    stop-color="#777777"/>
+    </linearGradient>
+    <linearGradient id="base" x1="70" y1="90" x2="196" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#303030"/>
+      <stop offset="1" stop-color="#232323"/>
+    </linearGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+  <path d="M 192.09 91.00 A 74 74 0 1 1 85.56 67.38"
+        fill="none" stroke="url(#base)" stroke-width="26" stroke-linecap="butt"/>
+  <path d="M 85.56 67.38 A 74 74 0 0 1 192.09 91.00"
+        fill="none" stroke="url(#piece)" stroke-width="26" stroke-linecap="butt"
+        opacity="0.45" filter="url(#glow)"/>
+  <path d="M 85.56 67.38 A 74 74 0 0 1 192.09 91.00"
+        fill="none" stroke="url(#piece)" stroke-width="26" stroke-linecap="butt"/>
+  <path d="M 85.56 67.38 A 74 74 0 0 1 192.09 91.00"
+        fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="3"
+        stroke-linecap="butt" transform="translate(0 -5)"/>
+</svg>
