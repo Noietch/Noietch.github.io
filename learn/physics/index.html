@@ -1,0 +1,1883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='white' stroke='black' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='6'/%3E%3C/svg%3E">
+<title>Physics in Motion · A 2D Notebook</title>
+<style>
+:root{--pen:"Chalkboard SE","Comic Sans MS","Segoe Print",cursive;--title:var(--pen);--digit:"Chalkboard SE","Comic Sans MS","Segoe Print","Hannotate SC","HanziPen SC","Kaiti SC",STKaiti,KaiTi,cursive;--ink:#1b1b1b;--text:#464646;--hair:#d8d8d8;--head:66px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fff;font:17px/1.55 var(--pen);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit;cursor:pointer}
+button,select{border:0;background:none;white-space:nowrap}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0}
+button:hover{color:#000;text-decoration:underline;text-underline-offset:5px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px dashed #222;outline-offset:4px}
+svg{display:block;flex:none}
+.ico{width:19px;height:19px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.wrap{width:min(92%,1336px);margin:auto}
+.row,header .wrap,nav,.title,.actions,.clock,.controls,.group,.switch,.panelhead,.label,.field,.speed,h2,footer{display:flex;align-items:center}
+header{background:#fff;position:sticky;top:0;z-index:10}
+header .wrap{height:var(--head);gap:clamp(20px,5vw,92px);border-bottom:1.5px solid var(--ink)}
+nav{flex:1;justify-content:space-between;height:100%;gap:10px}
+nav button{font-weight:500;position:relative;font-size:18px;height:100%;padding:0 3px;color:#4a4a4a}
+nav button[aria-pressed=true]{color:#080808;font-weight:700}
+nav button:hover{text-decoration:none}
+nav button:is([aria-pressed=true],:hover):after{content:"";position:absolute;bottom:9px;left:0;width:100%;height:4px;border-top:2.5px solid;border-radius:50%;transform:rotate(-2deg)}
+nav button:hover:after{border-top-width:1px}
+#full{height:40px;width:32px}
+#full .ico{width:21px;height:21px}
+.lesson{scroll-margin-top:var(--head);padding:30px 0 48px}
+.lesson+.lesson{border-top:2px solid #242424}
+.title,.controls,.panelhead,.field,footer{justify-content:space-between}
+.title{gap:14px;margin:0 0 23px}
+h1{font:700 clamp(30px,2.7vw,42px)/1.28 var(--title);letter-spacing:.025em}
+.title .row{gap:14px}
+[data-ui="intro"]{font-size:17px;color:var(--text);margin-top:7px}
+[data-ui="num"]{font:600 21px var(--digit);width:40px;height:37px;display:grid;place-items:center;border:2px solid;border-radius:49% 57% 51% 50%;transform:rotate(-6deg);flex:none}
+.actions{gap:14px}
+.outline,.primary{border:1.5px solid var(--ink);border-radius:5px 8px 4px 7px / 6px 5px 8px 5px;padding:0 16px;height:42px;font-size:16px;font-weight:550}
+.outline:hover,.outline[aria-expanded=true],.primary{background:var(--ink);color:#fff;text-decoration:none}
+.primary{font-size:18px;padding:0 23px}
+.primary:hover{background:#383838;color:#fff;text-decoration:none}
+.outline[aria-expanded=true]:after{content:'−'}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(312px,26vw,375px);gap:26px 32px}
+.panel{min-width:0}
+.stage{border:1.6px solid #242424;border-radius:8px 5px 10px 6px / 5px 9px 6px 7px;overflow:hidden;display:flex;flex-direction:column}
+.world{position:relative;flex:1;min-height:348px;display:flex;align-items:center;justify-content:center;isolation:isolate;background:radial-gradient(#d2d2d2 .85px,transparent 1px) center/20px 20px;container-type:inline-size}
+canvas{display:block;filter:grayscale(1)}
+[data-ui="view"]{width:100%;aspect-ratio:12/5.6;touch-action:none;user-select:none}
+.clock,[data-ui="dt"],.hint,[data-ui="notice"],[data-ui="comparison"]{position:absolute;pointer-events:none;font-size:15px}
+.clock,[data-ui="dt"]{top:15px;color:#393939;background:#fffc;padding:3px 5px}
+.clock{left:15px;gap:10px}
+[data-ui="dt"]{right:15px}
+[data-ui="time"],[data-ui="dt"]{font-family:var(--digit);font-size:16px}
+.sep{height:14px;width:1px;background:#ccc}
+[data-ui="lamp"]{width:9px;height:9px;border-radius:50%;border:1.5px solid #333}
+[data-ui="lamp"].on{background:#111}
+.hint,[data-ui="notice"],[data-ui="comparison"]{bottom:12px;left:50%;width:max-content;max-width:98%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;color:#525252;padding:2px 9px;text-align:center;background:#fffd}
+.hint .ico{width:17px;height:17px}
+[data-ui="comparison"]{border:1px solid #444;border-radius:6px;gap:12px;flex-wrap:wrap;bottom:5px}
+[data-ui="notice"]{bottom:auto;top:13%;background:var(--ink);color:white;border-radius:5px;padding:5px 12px;font-size:14px}
+@container (min-width:760px){[data-ui="notice"]{top:14px}}
+.controls{min-height:72px;padding:12px 20px;border-top:1px solid #b0b0b0;gap:12px;flex-wrap:wrap}
+.group{gap:clamp(13px,1.6vw,28px)}
+.group button{height:41px}
+.speed{border:1px solid #bbb;border-radius:6px;position:relative}
+.speed select{appearance:none;padding:4px 29px 4px 12px;font-family:var(--digit);font-size:16px}
+.speed svg{position:absolute;right:7px;width:15px;pointer-events:none}
+.switch{gap:9px;white-space:nowrap;cursor:pointer;font-size:16px}
+.switch input{appearance:none;border:1.6px solid #282828;width:20px;height:19px;flex:none;display:grid;place-items:center;border-radius:4px 2px 4px 2px;transform:rotate(-2deg);margin:0}
+.switch input:checked:before{content:"";display:block;width:18px;height:8px;border-left:2.7px solid #151515;border-bottom:2.7px solid #151515;transform:translate(2px,-4px) rotate(-51deg);border-radius:1px}
+aside{display:flex;flex-direction:column;gap:17px;padding:6px 3px}
+h2{font-size:21px;gap:10px;font-weight:650}
+h2 .ico{width:21px;height:21px}
+.small{font-size:15px;color:#555;gap:5px}
+.small .ico{width:15px;height:15px}
+[data-ui="params"]{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:14px}
+.label,.field{font-size:17px;gap:6px}
+.field span{display:flex;align-items:center;gap:6px}
+.field i{font:normal 16px var(--digit)}
+output{font:600 16px var(--digit);text-align:right}
+input[type=range]{display:block;appearance:none;width:100%;height:20px;margin:8px 0 0;background:transparent;--fill:linear-gradient(to right,#222 var(--pos),#ccc var(--pos))}
+input[type=range]::-webkit-slider-runnable-track{background:var(--fill);height:3px;border-radius:3px}
+input[type=range]::-moz-range-track{background:var(--fill);height:3px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:46% 54%;background:white;border:2px solid #1a1a1a;margin-top:-7px}
+input[type=range]::-moz-range-thumb{background:white;width:13px;height:13px;border-radius:50%;border:2px solid #1a1a1a}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.segments{display:flex;border:1px solid #343434;border-radius:6px 4px 7px 5px;margin-top:10px;overflow:hidden}
+.segments button{flex:1;font-size:15px;height:39px}
+.segments button+button{border-left:1px solid #999}
+.segments button[aria-pressed=true]{background:#1c1c1c;color:white;text-decoration:none}
+[data-ui="switches"]{border-top:1px dashed #aaa;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;padding-top:16px}
+[data-ui="switches"]:empty{display:none}
+[data-ui="moduleRows"]{display:grid;gap:9px}
+.moduleRow{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;border-top:1px dashed #bdbdbd;padding:12px 2px}
+.moduleRow strong,.moduleRow small{display:block}
+.moduleRow strong{font-size:18px}
+.moduleRow small{color:#565656;font-size:15px;margin-top:3px}
+.metrics,.principle{border-top:1px solid #929292;padding-top:16px}
+[data-ui="legend"]{display:flex;flex-wrap:wrap;gap:15px;color:#484848;font-size:14px}
+[data-ui="legend"] span,.reading p{display:flex;align-items:center;gap:7px}
+[data-ui="legend"] i{width:22px;border-top:2px solid}
+[data-ui="legend"] span:nth-child(2) i{border-top-style:dashed}
+[data-ui="legend"] span:nth-child(3) i{border-top-style:dotted}
+[data-ui="readings"]{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0}
+.reading{padding-left:clamp(10px,1.8vw,32px);border-left:1px solid var(--hair)}
+.reading:first-child{padding-left:0;border:0}
+.reading p{color:var(--text);font-size:15px}
+.reading b{font:600 clamp(20px,1.85vw,28px)/1.55 var(--digit)}
+.reading small{color:#484848;font-size:14px;margin-left:5px;white-space:nowrap}
+[data-ui="graph"]{width:100%;height:104px}
+.principle{display:flex;flex-direction:column;gap:12px}
+[data-ui="formula"]{font:19px/1.5 var(--digit),var(--pen);text-align:center;overflow-wrap:anywhere;padding:5px 2px;color:#111}
+[data-ui="key"]{color:#353535;font-size:16px;line-height:1.75}
+sub,sup{font:inherit;font-size:.73em;line-height:0;position:relative;vertical-align:baseline;margin-inline:.03em}
+sub{bottom:-.24em}
+sup{top:-.5em}
+.limits{display:inline-grid;grid-template-columns:auto;vertical-align:middle;line-height:1;margin-right:.2em}
+.limits>sub,.limits>sup{grid-column:1;position:static;line-height:1.12;font-size:.66em}
+.limits>sup{grid-row:1}
+.limits>sub{grid-row:2}
+.limits sub sub,.limits sup sub{font-size:.8em}
+.inline{margin:18px 0 26px;padding:18px 0;border-block:1px dashed #aaa;scroll-margin-top:var(--head)}
+.sheet{--pitch:40px;--pad:66px;--red:#111;max-width:880px;margin:0 auto;background:linear-gradient(to right,transparent calc(var(--pad) - 18px),#bbb calc(var(--pad) - 18px),#bbb calc(var(--pad) - 17px),transparent calc(var(--pad) - 17px)),repeating-linear-gradient(transparent 0 calc(var(--pitch) - 1px),#ddd calc(var(--pitch) - 1px) var(--pitch));background-position:0 -4px;display:flow-root;padding:0 25px 0 var(--pad);font:20px/var(--pitch) var(--digit);color:#222}
+.sheet h2,.sheet p,.sheet .ink{font:inherit;margin:0;color:inherit}
+.sheet h2{display:block;text-align:center;font-size:1.33em;line-height:calc(var(--pitch)*2);font-family:var(--title);font-weight:650}
+.sheet .ink{font-size:1.13em;font-family:var(--digit),var(--pen);color:#121212;min-height:var(--pitch);text-align:center;line-height:var(--pitch);overflow-wrap:anywhere}
+.sheet b{font-style:normal;font-weight:750}
+.sheet .ink,.eq,[data-ui="formula"],.field i,.reading b,output,[data-ui="time"],[data-ui="dt"]{font-variant-numeric:tabular-nums;font-style:normal}
+.eq{font-family:var(--digit)}
+.sheet p,.sheet .ink{transform:skewX(-3deg);transform-origin:left center}
+.sheet .ink{font-weight:400}
+.sheet .marginNote{color:#111;font-size:.95em;clear:both;line-height:var(--pitch);margin-top:var(--pitch)}
+.marginNote:before{content:'✳  ';font:18px Georgia,serif}
+.sheet em{font-style:normal;position:relative;white-space:nowrap}
+.sheet em:after{position:absolute;content:"";inset:-3px -7px -2px;border:1.7px solid #333;transform:rotate(-4deg);border-radius:65% 46% 56% 42%}
+figure.drawing{margin:0 auto;width:100%;font:18px/var(--pitch) var(--digit);text-align:center;break-inside:avoid}
+.drawing svg{height:calc(var(--pitch)*5);width:100%;margin:auto;max-width:560px;background:#ffffffdb}
+.drawing figcaption{color:#444;font-size:.98em;text-wrap:balance}
+.drawing.elapsed{position:static;display:block;pointer-events:auto;padding:0}
+.drawing.elapsed svg,.drawing.twoSteps svg{height:calc(var(--pitch)*4)}
+.drawing.area svg{height:calc(var(--pitch)*6)}
+.geometry svg{height:calc(var(--pitch)*7);cursor:grab;touch-action:pan-y}
+.geometry svg:active{cursor:grabbing}
+.geometry label{height:var(--pitch);display:flex;align-items:center;gap:14px;max-width:380px;margin:auto}
+.geometry output{min-width:32px}
+.substitution{font-size:1.1em}
+@media(max-width:640px){
+ figure.drawing{font-size:16px}
+ .drawing svg{height:calc(var(--pitch)*4)}
+ .drawing.elapsed svg,.drawing.twoSteps svg{height:calc(var(--pitch)*3)}
+ .geometry svg,.drawing.area svg{height:calc(var(--pitch)*5)}
+}
+.sheet .fraction{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;font-size:.92em;line-height:1.25;margin:0 3px}
+.fraction>span:first-child{border-bottom:1.5px solid currentColor}
+.ink.tall{display:flex;align-items:center;justify-content:center;gap:6px;min-height:calc(var(--pitch)*2);flex-wrap:wrap}
+.article,.endNote,.solverContent{max-width:880px;margin:0 auto;font-size:18px;line-height:1.85}
+.endNote{padding:24px 22px 0 50px}
+.endNote p{margin-bottom:8px}
+summary{cursor:pointer}
+details p{margin-top:6px}
+a{color:inherit;text-underline-offset:4px}
+.ref{font-size:15px;color:#555;margin-top:14px}
+.fold{display:flex;margin:18px auto 2px;border-bottom:1px solid;font-size:16px}
+.article h3{margin-top:14px;font-size:21px}
+.eq{padding:12px 20px;border-left:3px solid #333;margin:14px 0}
+#solvers{border-top:2px solid #222;padding:34px 0 40px;scroll-margin-top:var(--head)}
+#solvers h2{font:700 30px/1.6 var(--title);margin-bottom:15px}
+.solverTable{border-collapse:collapse;font-size:17px;width:100%;margin:15px 0;line-height:1.7}
+.solverTable td,.solverTable th{border-bottom:1px solid #ccc;padding:10px 8px;vertical-align:top;text-align:left}
+.solverTable td:first-child{width:24%;font-weight:600}
+footer{padding:18px 0 30px;border-top:1px solid #aaa;gap:20px;color:#555;font-size:15px}
+kbd{font:13px var(--digit);padding:1px 6px;border:1px solid #aaa;border-radius:4px;margin-right:4px}
+:fullscreen{overflow:auto;background:#fff}
+@media(min-width:941px) and (max-height:1020px){
+ :fullscreen{--head:52px}
+ :fullscreen .lesson{padding:12px 0 25px}
+ :fullscreen .title{margin-bottom:12px}
+ :fullscreen h1{font-size:28px}
+ :fullscreen [data-ui="intro"]{display:none}
+ :fullscreen .layout{gap:13px 26px}
+ :fullscreen .world{min-height:0}
+ :fullscreen [data-ui="view"]{width:min(100%,max(620px,calc((100dvh - 410px) * 2.14286)))}
+ :fullscreen .controls{min-height:58px;padding:7px 14px}
+ :fullscreen aside,:fullscreen [data-ui="params"],:fullscreen [data-ui="moduleRows"]{gap:6px}
+ :fullscreen .moduleRow{padding:6px 0}
+ :fullscreen input[type=range]{margin-top:2px}
+ :fullscreen [data-ui="switches"]{padding-top:9px}
+ :fullscreen [data-ui="readings"]{margin:6px 0}
+ :fullscreen .reading b{font-size:21px}
+ :fullscreen [data-ui="graph"]{height:68px}
+ :fullscreen .principle{gap:5px}
+ :fullscreen [data-ui="formula"]{padding:3px;font-size:17px;line-height:1.35}
+ :fullscreen [data-ui="key"]{font-size:15px;line-height:1.55}
+ :fullscreen .hint{bottom:6px}
+}
+@media(max-width:1160px){.wrap{width:94%}.layout{gap:22px}.controls{padding:10px 12px;font-size:15px}.primary{padding:0 15px}.group{gap:13px}nav button{font-size:16px;gap:6px}.reading p{font-size:14px}.reading small{font-size:12px}header .wrap{gap:18px}.switch,.label,.field{font-size:15px}.actions{gap:8px}.outline{font-size:15px;padding:0 11px}.title{flex-wrap:wrap}}
+@media(max-width:1030px){nav .ico{display:none}.layout{grid-template-columns:minmax(0,1fr) 292px}.moduleRow{padding:7px 0}.controls .switch{font-size:14px}.group button{font-size:15px}.title [data-ui="intro"]{font-size:15px}}
+@media(max-width:940px){.layout{grid-template-columns:1fr}.world{min-height:0}.title{margin-bottom:14px}.lesson{padding:22px 0 36px}[data-ui="params"]{display:grid;grid-template-columns:1fr 1fr;gap:15px 28px;align-items:center}[data-ui="switches"]{justify-content:flex-start;gap:32px}.principle{gap:8px}[data-ui="params"]:has([data-ui="moduleRows"]){display:flex;align-items:stretch}[data-ui="moduleRows"]{grid-template-columns:repeat(3,1fr);gap:14px}.moduleRow small{font-size:13px}.moduleRow strong{font-size:16px}.hero{width:100%}.outline{height:35px}}
+@media(max-width:780px){:root{--head:83px}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:1px 6px;padding:3px 0}nav button{font-size:15px}nav button:is([aria-pressed=true],:hover):after{bottom:1px}header .wrap{gap:8px}#full{width:24px}.hint{bottom:6px}[data-ui="moduleRows"]{grid-template-columns:1fr;gap:0}footer .keys{display:none}}
+@media(max-width:640px){.lesson{padding:18px 0 30px}h1{font-size:25px}[data-ui="num"]{font-size:17px;width:31px;height:29px}.title .row{gap:9px}.title{gap:10px}.outline{font-size:14px;height:33px}[data-ui="params"]{grid-template-columns:1fr;gap:12px}[data-ui="switches"]{padding-top:11px}aside{gap:10px}[data-ui="readings"]{grid-template-columns:1fr 1fr;gap:12px}.reading:nth-child(odd){border:0;padding:0}.world{padding:40px 0 30px}.clock,[data-ui="dt"]{top:8px;font-size:12px}.clock{left:6px;gap:6px}[data-ui="time"]{font-size:13px}[data-ui="dt"]{right:6px;top:10px}.hint{font-size:12px;gap:4px;bottom:4px;padding:1px 3px}[data-ui="notice"]{top:35px;font-size:11px}[data-ui="comparison"]{font-size:11px;gap:2px 9px;bottom:3px}[data-ui="comparison"] span{width:100%}.controls{padding:9px 11px;gap:10px}.group{flex:auto;justify-content:space-between}.group button{font-size:15px;height:34px}.group .ico{width:15px;height:15px}.speed select{font-size:14px}.panelhead{gap:6px;flex-wrap:wrap}[data-ui="legend"]{font-size:12px}h2{font-size:19px}.solverTable td,.solverTable th{padding:7px 4px;font-size:14px;overflow-wrap:anywhere}.solverContent,.article,.endNote{font-size:16px}.endNote{padding:16px 10px}.sheet{--pitch:32px;--pad:25px;padding-right:7px;font-size:18px}.sheet h2{font-size:1.22em;line-height:var(--pitch);margin-bottom:var(--pitch);padding-top:var(--pitch)}.sheet .ink{font-size:1.02em}}
+@media(max-width:400px){nav button{font-size:13px}h1{font-size:22px}.group{gap:7px}.controls{font-size:13px}.hint{font-size:11px}.sheet{font-size:16px}#solvers h2{font-size:24px}}
+header .wrap{gap:28px}
+nav button{font-size:17px}
+body{font-size:16px}
+[data-ui=intro]{font-size:16px}
+.label,.field,.switch{font-size:15px}
+.segments button{font-size:14px}
+.moduleRow strong{font-size:17px}
+.moduleRow small,.reading p{font-size:14px}
+.reading{padding-left:14px}
+[data-ui=key]{font-size:16px;line-height:1.6}
+[data-ui=formula]{font-size:20px}
+[data-ui=legend]{font-size:13px}
+h2{font-size:21px;font-family:var(--title)}
+.sheet{font-size:20px;letter-spacing:.05px}
+.sheet .marginNote{font-size:.95em}
+.ink,.sheet .ink{font-size:1.05em}
+#solvers{overflow-wrap:anywhere}
+.solverTable{font-size:16px}
+.hint{font-size:14px}
+article .inline{overflow-wrap:anywhere}
+@media(max-width:1180px){
+nav button{font-size:15px}
+nav .ico{display:none}
+.layout{gap:22px 24px}
+.controls{font-size:15px}
+.group{gap:14px}
+.controls .switch{font-size:14px}
+.group button{font-size:15px}
+.primary{padding:0 12px}
+.title{flex-wrap:wrap}
+[data-ui=intro]{font-size:15px}
+[data-ui=legend]{font-size:12px;gap:8px}
+}
+@media(max-width:1090px){
+nav{gap:6px}nav button{font-size:14px}
+.segments button{font-size:13px}
+[data-ui=readings]{gap:0}
+.reading{padding-left:10px}
+.reading p{font-size:13px}
+}
+@media(max-width:940px){
+nav button{font-size:14px}
+.title{gap:12px}
+header .wrap{gap:12px}
+.moduleRow strong{font-size:15px}
+}
+@media(max-width:850px){
+:root{--head:82px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:1px 6px;padding:3px 0}nav button{font-size:15px}nav button:is([aria-pressed=true],:hover):after{bottom:1px}
+}
+@media(max-width:640px){
+nav button{font-size:14px;padding:0 1px}
+.title [data-ui=intro]{font-size:14px}
+.sheet{font-size:19px}
+[data-ui=readings]{gap:14px 0}
+.solverTable td,.solverTable th{font-size:13px;padding:7px 5px}
+.hint{font-size:11px}
+.group{gap:9px}
+#full{width:19px}
+.actions{gap:10px}
+[data-ui=notice]{padding:4px 7px;font-size:10px}
+}
+@media(max-width:480px){
+nav button{font-size:12px}
+nav{gap:1px 4px}
+header .wrap{gap:8px}
+.hint .ico{display:none}
+.title h1{font-size:clamp(20px,5.9vw,27px)}
+.sheet{font-size:18px}
+.ink,.sheet .ink{font-size:17px}
+.solverTable,.solverTable tbody,.solverTable tr,.solverTable td{display:block}
+.solverTable thead{display:none}
+.solverTable td,.solverTable td:first-child{width:100%;font-size:15px;border:0;padding:2px 0}
+.solverTable td:first-child{font-size:17px}
+.solverTable tr{padding:12px 0;border-top:1px solid #ccc}
+[data-ui=legend]{font-size:11px}
+}
+@media(max-width:360px){nav button{font-size:11px}.segments button{font-size:12px}.switch{font-size:13px}.hint{font-size:10px}.outline{padding:0 9px}.primary{padding:0 10px}}
+
+.moduleRow .switch{padding-right:5px}
+.moduleRow{gap:6px}
+article:has(.notes:not([hidden])) .title{scroll-margin-top:var(--head)}
+@media(max-width:640px){[data-ui="moduleRows"]{grid-template-columns:1fr}}
+/* Both languages use the same controls and simulation state. */
+html:lang(zh){--pen:"Hannotate SC","HanziPen SC","Kaiti SC",STKaiti,KaiTi,"楷体",cursive;--title:var(--pen)}
+html:lang(zh) .sheet{font-size:20px}
+html:lang(zh) .sheet .ink,html:lang(zh) [data-ui="formula"]{font-family:var(--digit),var(--pen)}
+.languages{display:flex;align-items:center;border:1.4px solid var(--ink);flex:none;border-radius:5px 3px 6px 4px;overflow:hidden}
+.languages button{font:600 14px/1.15 "Chalkboard SE","Hannotate SC","Kaiti SC",KaiTi,sans-serif;min-width:40px;min-height:30px;padding:3px 5px}
+.languages button[aria-pressed=true]{background:var(--ink);color:white}
+.languages button:hover{text-decoration:none}
+.languages button[aria-pressed=false]:hover{background:#eee}
+.languages button:focus-visible{outline-offset:-4px}
+.languages button[aria-pressed=true]:focus-visible{outline-color:white}
+header .wrap{gap:20px}
+@media(max-width:1250px){nav .ico{display:none}}
+@media(max-width:970px) and (min-width:851px){nav button{font-size:13px;padding:0 1px}header .wrap{gap:11px}}
+@media(max-width:850px){
+header .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 25px;grid-template-rows:1fr 1fr;gap:1px 5px;padding:3px 0}
+nav{display:contents}
+nav button{height:100%;padding:0}
+.languages{grid-column:4;grid-row:2;justify-self:center}
+.languages button{font-size:12px;min-width:31px;min-height:26px;padding:1px 3px}
+#full{grid-column:5;grid-row:1 / 3;width:24px}
+}
+@media(max-width:640px){html:lang(zh) .sheet{font-size:17px}}
+@media(max-width:375px){.languages button{min-width:27px;font-size:11px}header .wrap{gap:1px 2px}}
+#fall-demo{scroll-margin-top:calc(var(--head) + 10px)}
+#fall-demo canvas{touch-action:pan-y}
+#learn-index{width:26px;flex:none;display:grid;place-items:center;height:34px}
+#learn-index:hover{opacity:.55}
+@media(min-width:851px) and (max-width:1330px){nav .ico{display:none}header .wrap{gap:12px}}
+@media(min-width:851px) and (max-width:1040px){nav button{font-size:13px}}
+@media(max-width:850px){#learn-index{grid-column:5;grid-row:1;height:100%}#full{grid-row:2;height:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a id="learn-index" href="../" aria-label="Learning index"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></a><nav aria-label="Sections"></nav><div class="languages" role="group" aria-label="Language · 语言"><button lang="zh-CN" aria-label="中文">中文</button><button lang="en" aria-label="English">EN</button></div><button id="full" title="Full screen (F)" aria-label="Full screen"></button></div></header>
+<main class="wrap"></main>
+<template><div class="title"><div><div class="row"><span data-ui="num"></span><h1></h1></div><p data-ui="intro"></p></div><div class="actions"><button class="outline" aria-expanded="true" data-ui="derive" data-icon="pen">Derivation</button><button class="outline" aria-expanded="false" data-ui="flow" data-icon="flow">Time step</button></div></div>
+<div class="notes inline"></div><div class="article inline" hidden></div><div class="layout">
+<section class="panel stage" aria-label="2D simulation">
+<div class="world">
+<canvas data-ui="view"></canvas>
+<div class="clock"><i data-ui="lamp"></i><span data-ui="status" role="status"></span><span class="sep"></span><span data-ui="time"></span></div><div data-ui="dt"></div>
+<div data-ui="notice" role="status" hidden></div>
+<div class="hint"></div><div data-ui="comparison" hidden></div>
+</div>
+<div class="controls">
+<div class="group"><button data-ui="play" class="primary"></button><button data-ui="step" data-icon="step" title="Advance one physics step (→)">Step</button><button data-ui="reset" data-icon="reset" title="Reset the scene and keep the parameters (R)">Reset</button></div>
+<div class="group"><label class="switch" data-ui="stopLabel"><input type="checkbox" data-ui="stop"><span>Pause on impact</span></label>
+<label class="switch" data-ui="engineLabel" hidden><input type="checkbox" data-ui="engineStop" checked>Pause on contact</label>
+<div class="speed"><select aria-label="Playback speed" data-ui="speed" title="Playback speed does not change the physics step"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="2">2.0×</option></select></div></div>
+</div></section>
+<aside class="panel"><div class="panelhead"><h2 data-icon="sliders">Controls</h2><button class="small" data-ui="defaults" data-icon="undo">Defaults</button></div><div data-ui="params"></div><div data-ui="switches"></div></aside>
+<section class="panel metrics"><div class="panelhead"><h2 data-icon="pulse">Live data</h2><div data-ui="legend"></div></div><div data-ui="readings"></div><canvas data-ui="graph" aria-label="Measurements over simulation time"></canvas></section>
+<section class="panel principle"><h2 data-icon="bulb">Key idea</h2><div data-ui="formula"></div><p data-ui="key"></p></section>
+</div>
+</template>
+<section class="wrap" id="solvers"><div class="solverContent"><h2 data-zh="可变形物体的常用求解方法">Methods for deformable bodies</h2>
+<p data-zh="材料模型决定物体受力后怎样变形，时间积分器决定怎样推进运动状态。例如，有限元离散后的方程也可以用隐式时间积分求解。">The material model determines how a body responds to deformation. The integrator determines how that response changes its motion. For example, a finite element model can use an implicit time integrator.</p>
+<table class="solverTable"><thead><tr><th data-zh="方法">Method</th><th data-zh="怎么计算形变">How it works</th><th data-zh="典型用途与取舍">Where it helps</th></tr></thead><tbody>
+<tr><td data-zh="质点弹簧&lt;br&gt;Mass–Spring">Mass–spring</td><td data-zh="节点由弹簧相连，累加弹力与阻尼，再积分。">Connect nodes with springs and integrate elastic and damping forces.</td><td data-zh="绳网、布料。容易实现，刚度会受网格结构影响。">Ropes and nets. Mesh layout affects the effective stiffness.</td></tr>
+<tr><td data-zh="有限元&lt;br&gt;FEM">Finite elements (FEM)</td><td data-zh="把连续体划成单元，由位移求应变、应力并组装内力。">Compute strain and stress in each element, then assemble nodal forces.</td><td data-zh="结构与软组织。可引入材料参数，大形变时要关注单元畸变。">Structures and tissue. Large deformations can distort elements.</td></tr>
+<tr><td data-zh="位置动力学&lt;br&gt;PBD">Position based dynamics (PBD)</td><td data-zh="预测节点位置，迭代修正边长、弯曲或体积约束。">Predict positions and project distance, bending or volume constraints.</td><td data-zh="交互布料、软体。刚度受迭代次数和步长影响。">Interactive cloth. Stiffness depends on step size and iteration count.</td></tr>
+<tr><td data-zh="扩展位置动力学&lt;br&gt;XPBD">Extended PBD (XPBD)</td><td data-zh="引入柔度，累积每条约束的拉格朗日乘子。">Introduce compliance and accumulate a multiplier for each constraint.</td><td data-zh="可调软硬度的绳索和软体，减少刚度对步长和迭代次数的依赖。">Soft bodies and cables. Stiffness is less sensitive to step size.</td></tr>
+<tr><td data-zh="投影动力学&lt;br&gt;PD">Projective dynamics (PD)</td><td data-zh="交替做局部约束投影和全局线性求解。">Alternate local projections with a global linear solve.</td><td data-zh="弹性网格、布料。系统矩阵固定时可复用分解。">Elastic meshes. A constant system matrix permits reuse of its factorization.</td></tr>
+<tr><td data-zh="物质点法&lt;br&gt;MPM">Material point method (MPM)</td><td data-zh="材料历史随粒子移动，网格负责动量更新。">Particles carry material history. A temporary grid updates momentum.</td><td data-zh="大形变弹性体。配合塑性模型还能描述雪、沙等材料。">Large deformation. Plastic material laws can model snow or sand.</td></tr>
+<tr><td data-zh="光滑粒子法&lt;br&gt;SPH">Smoothed particle hydrodynamics (SPH)</td><td data-zh="用邻域核函数近似梯度，离散应力散度。">Approximate gradients and stress divergence with neighboring particles.</td><td data-zh="流体或可变形固体。需处理邻居搜索、边界及稳定性。">Fluids and solids. Boundary treatment and neighbor search affect accuracy and cost.</td></tr>
+</tbody></table>
+<p data-zh="本页可直接演示质点弹簧与弹性 MPM。粒子流体实验采用 PBF 密度约束。">Compare the mass–spring net with the MPM block. The particle water example uses position based fluids (PBF).</p>
+<div class="row" style="gap:14px;margin-top:14px"><button class="outline" id="goSoft" data-zh="弹性网 ↑">Elastic net ↑</button><button class="outline" id="goMPM" data-zh="MPM 方块 ↑">MPM block ↑</button></div></div></section>
+<footer class="wrap"><button id="methods" data-zh="求解方法一览">Solver comparison</button><div class="keys" data-zh="&lt;kbd&gt;Space&lt;/kbd&gt; 播放 / 暂停　&lt;kbd&gt;→&lt;/kbd&gt; 单步　&lt;kbd&gt;R&lt;/kbd&gt; 重置　&lt;kbd&gt;1–7&lt;/kbd&gt; 跳转章节"><kbd>Space</kbd> Play / pause　<kbd>→</kbd> Step　<kbd>R</kbd> Reset　<kbd>1–7</kbd> Jump to section</div><button id="top" data-zh="回到开头 ↑">Back to top ↑</button></footer>
+
+<script>
+'use strict';
+function initialLanguage(){
+ const lang=new URLSearchParams(location.search).get('lang');
+ if(lang==='zh'||lang==='zh-CN')return 'zh-CN';
+ if(lang==='en')return 'en';
+ try{if(localStorage.getItem('physics-notebook-lang')==='zh-CN')return 'zh-CN'}catch{}
+ return 'en';
+}
+let language=initialLanguage();
+const tr=(en,zh)=>language==='zh-CN'?zh:en;
+document.documentElement.lang=language;
+const blue='#161616',orange='#5d5d5d',teal='#909090',gray='#494949';
+const paths={
+grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/>',
+mpm:'<path d="m3 5 9-3 9 3v14l-9 3-9-3zM3 5l9 3 9-3M12 8v14"/>',
+pen:'<path d="m4 16 13-13 4 4-13 13-6 2zM14 6l4 4M4 16l4 4"/>',
+rigid:'<circle cx="6" cy="15" r="4"/><circle cx="18" cy="8" r="4"/><path d="M4 6h6m-3-3 3 3-3 3m13 9h-6m3-3-3 3 3 3"/>',
+integral:'<path d="M2 13h4l4-10 4 18 4-10h4"/>',
+fluid:'<path d="M2 6q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 18q2.5-3 5 0t5 0 5 0 5 0"/>',
+soft:'<circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M8 5h8M8 19h8M5 8v8M19 8v8M7 7l10 10M7 17 17 7"/>',
+book:'<path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5Q16 3 12 6v15"/>',
+full:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
+exit:'<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>',
+flow:'<rect x="8" y="2" width="8" height="6" rx="1.5"/><path d="M12 8v4H5v4m7-4h7v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/>',
+play:'<path fill="currentColor" stroke="none" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>',
+pause:'<path stroke-width="4" d="M8 5v14m8-14v14"/>',
+step:'<path d="M5 5v14l10-7Z" fill="currentColor"/><path stroke-width="2.4" d="M19 5v14"/>',
+reset:'<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/>',
+undo:'<path d="m8 4-5 5 5 5M3 9h12a5.5 5.5 0 0 1 0 11h-4"/>',
+down:'<path d="m6 9 6 6 6-6"/>',right:'<path d="M3 12h17m-6-6 6 6-6 6"/>',
+sliders:'<path d="M2 5h3m4 0h13M2 12h12m4 0h4M2 19h5m4 0h11"/><circle cx="7" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="19" r="2"/>',
+pulse:'<path d="M3 3v18h18M6 15l4-6 4 4 7-8"/>',
+bulb:'<path d="M9 18h6c0-4 4-4 4-9a7 7 0 1 0-14 0c0 5 4 5 4 9Zm1 3h4"/>',
+hand:'<path d="M7 12V5a1.6 1.6 0 0 1 3.2 0v6-8a1.6 1.6 0 0 1 3.2 0v8-6a1.6 1.6 0 0 1 3.2 0v7-4a1.6 1.6 0 0 1 3.2 0v7q0 7-7 7-4 0-6-3l-4-6q-1-3 2-2l2.2 2"/>',
+close:'<path d="m5 5 14 14M19 5 5 19"/>'
+};
+const icon=k=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24">'+paths[k]+'</svg>';
+
+const dot=c=>'<b class="dot" style="border:1.5px solid #181818;background:'+(c===blue?'#181818':'white')+'"></b>';
+function lessonData(){return [
+{
+name:tr('Collisions',"刚体碰撞"),title:tr('Rigid bodies and collisions',"刚体碰撞与弹性反弹"),icon:'rigid',
+intro:tr('Vary mass and restitution. Which quantities survive the impact?',"改变质量和恢复系数，观察两个刚体碰撞前后的速度、动量与动能。"),
+hint:tr('Drag a disk to move it or drag an arrow to change velocity.',"拖动小球调整位置，拖动箭头改变速度"),
+init:{mode:0,e:1,mu:.25,ma:1,mb:1,vectors:true,trails:true},
+modes:[tr('Head-on',"对心碰撞"),tr('Glancing',"偏心碰撞"),tr('Drop',"自由落体")],choice:tr('Setup',"碰撞场景"),
+ranges:[['e',tr('Restitution',"恢复系数"),'e',0,1,.05,2,''],['ma',dot(blue)+tr('Mass of A',"刚体 A 质量"),'m<sub>a</sub>',.5,5,.1,1,'kg'],['mb',dot(orange)+tr('Mass of B',"刚体 B 质量"),'m<sub>b</sub>',.5,5,.1,1,'kg']],
+switches:[['vectors',tr('Velocity',"速度矢量")],['trails',tr('Trails',"运动轨迹")]],
+readings:[[tr('Speed of A',"A 速率"),'m/s',blue],[tr('Speed of B',"B 速率"),'m/s',orange],[tr('Net momentum',"总动量模长"),'kg·m/s'],[tr('Kinetic energy',"总动能"),'J']],
+lines:[[tr('Speed of A',"A 速率"),blue,0],[tr('Speed of B',"B 速率"),orange,1]],
+formula:'v′<sub>bn</sub> − v′<sub>an</sub> = −e (v<sub>bn</sub> − v<sub>an</sub>)',
+key:tr('Restitution sets the rebound speed along the contact normal. At e = 1 the disks bounce elastically. At e = 0 their normal velocities match.',"恢复系数 e 决定沿接触法线的反弹强度。e = 1 时完全弹性碰撞，e = 0 时两球碰后的法向速度相同。")
+},{
+name:tr('Integration','时间积分'),title:tr('Time integration with a falling ball','时间积分：小球自由落体'),icon:'integral',
+intro:tr('Release a ball. How far will it fall in one second?','松开手，让小球落下一秒。电脑怎样一步一步算出它的位置？'),
+hint:tr('Press Step to apply the calculation on the right.','点「单步」，看右边的算式怎样改变球的位置。'),
+init:{mode:1,g:10,exact:true,trail:true},choice:tr('Time step Δt','每步用时 Δt'),modes:['0.1 s','0.2 s','0.5 s'],
+ranges:[['g',tr('Gravity','重力加速度'),'g',1,10,1,0,'m/s<sup>2</sup>']],
+switches:[['exact',tr('Exact position','精确位置')],['trail',tr('Past positions','每步落点')]],
+readings:[[tr('Speed','速度'),'m/s'],[tr('Distance fallen','下落距离'),'m',blue],[tr('Exact distance','精确距离'),'m',orange],[tr('Extra distance','多算的距离'),'m']],
+lines:[[tr('Euler (m)','积分距离 (m)'),blue,1],[tr('Exact (m)','精确距离 (m)'),orange,2]],
+formula:'v′ = v + g Δt<br>y′ = y + v′ Δt',
+key:tr('Each step updates speed first, then uses that speed to move the ball. A smaller step brings the final distance closer to the exact answer.','每一步先更新速度，再用新速度算位置。步长越小，一秒后的下落距离就越接近精确值。')
+},{
+name:tr('Particles',"粒子流体"),title:tr('Water as a collection of particles',"粒子流体与密度约束"),icon:'fluid',
+intro:tr('Watch a column of water spread as neighboring particles correct their density.',"把水离散成一群粒子，通过邻域密度修正和速度平滑模拟水流。"),
+hint:tr('Drag through the water to stir it.',"在水中按住并拖动，搅动附近的粒子"),
+init:{mode:0,g:9.8,vis:.04,it:4,fast:true,near:false},choice:tr('Initial state',"初始水体"),modes:[tr('Dam break',"单侧溃坝"),tr('Two waves',"双向对冲"),tr('Pool',"静水池")],
+ranges:[['g',tr('Gravity',"重力加速度"),'g',0,20,.1,1,'m/s<sup>2</sup>'],['vis',tr('Smoothing',"速度平滑系数"),'c',0,.5,.01,2,''],['it',tr('Density iterations',"密度迭代次数"),'N',0,8,1,0,tr('',"次")]],
+switches:[['fast',tr('Speed shading',"速率深浅")],['near',tr('Neighbors',"观察邻域")]],
+readings:[[tr('Particles',"粒子总数"),tr('',"个")],[tr('Mean speed',"平均速率"),'m/s'],[tr('Peak speed',"最大速率"),'m/s'],[tr('Peak density',"最大密度比"),'ρ/ρ<sub>0</sub>']],
+lines:[[tr('Mean speed',"平均速率"),blue,1],[tr('Peak speed',"最大速率"),orange,2]],
+formula:'ρ<sub>i</sub> = ∑<sub>j</sub> m<sub>j</sub> W(‖x<sub>i</sub> − x<sub>j</sub>‖, h)',
+key:tr('Nearby particles contribute more to the density estimate. This simplified position based fluids solver pushes crowded particles apart. Turn iterations down to zero. Does the water still spread?',"越近的粒子对密度贡献越大。这里用简化的 PBF 方法把过密区域的粒子推开。将迭代次数设为 0，观察水柱还能否铺开。")
+},{
+name:tr('Coupling',"刚柔耦合"),title:tr('A rigid ball on a flexible net',"刚体与柔性网的耦合"),icon:'soft',
+intro:tr('Drop the ball twice. What changes when the net can push back?',"让刚球落在弹性网上，观察网的变形如何反过来改变刚球的运动。"),
+hint:tr('Drag the ball or pull a node on the net.',"拖动刚球重新释放，或拖动网格节点"),
+init:{mode:0,m:2,k:1400,damp:1,mesh:true,stress:true},choice:tr('Contact feedback',"接触反馈"),modes:[tr('Two-way',"双向耦合"),tr('One-way',"单向作用")],
+ranges:[['m',tr('Ball mass',"刚球质量"),'m',.5,6,.1,1,'kg'],['k',tr('Spring stiffness',"弹簧刚度"),'k',300,3600,100,0,'N/m'],['damp',tr('Damping',"弹簧阻尼"),'b',0,5,.1,1,'N·s/m']],
+switches:[['mesh',tr('Nodes',"网格节点")],['stress',tr('Stretch',"标出拉伸")]],
+readings:[[tr('Ball speed',"刚球速率"),'m/s',orange],[tr('Center sag',"中心下沉"),'m',blue],[tr('Peak stretch',"最大伸长率"),'%'],[tr('Contact force',"接触力均值"),'N']],
+lines:[[tr('Center sag',"中心下沉"),blue,1]],
+formula:tr('F<sub>ball ← net</sub> = −F<sub>net ← ball</sub>',"F<sub>球←网</sub> = −F<sub>网←球</sub>"),
+key:tr('With two-way coupling, the ball bends the net and the net pushes back. One-way coupling suppresses the impulse on the ball.',"双向耦合时，球把网压弯，网也给球反向冲量。切换到单向作用后，网仍受球推动，刚球却不会从网得到支撑。")
+},{
+name:tr('Grid fluids',"欧拉网格"),title:tr('Flow on an Eulerian grid',"欧拉网格与流体输运"),icon:'grid',
+intro:tr('Follow dye through fixed cells and measure divergence before and after pressure projection.',"在固定网格上观察染料随流场移动，比较压力投影前后的散度。"),
+hint:tr('Drag to add dye and momentum. Arrows show velocity.',"拖动注入染料和动量，箭头表示网格速度"),
+init:{mode:0,force:4,it:24,fade:.03,grid:false,vectors:true},choice:tr('Flow field',"流动场景"),modes:[tr('Vortices',"双涡旋"),tr('Opposing jets',"迎面对流"),tr('Still',"静止流场")],
+ranges:[['force',tr('Initial flow scale',"初始流速系数"),'U',1,8,.5,1,'m/s'],['it',tr('Pressure iterations',"压力迭代次数"),'N',0,60,2,0,tr('',"次")],['fade',tr('Dye decay',"染料衰减率"),'β',0,.3,.01,2,'s<sup>−1</sup>']],
+switches:[['grid',tr('Grid',"固定网格")],['vectors',tr('Velocity',"速度箭头")]],
+readings:[[tr('Cells',"网格单元"),tr('',"个")],[tr('Peak speed',"最大速率"),'m/s'],[tr('Divergence in',"投影前散度"),'s<sup>−1</sup>',orange],[tr('Divergence out',"投影后散度"),'s<sup>−1</sup>',blue]],
+lines:[[tr('Before projection',"投影前 RMS"),orange,2],[tr('After projection',"投影后 RMS"),blue,3]],
+formula:'∇<sup>2</sup>p = (ρ / Δt) ∇ · u*<br>u′ = u* − (Δt / ρ) ∇p',
+key:tr('A fixed grid stores the flow. Backtracking transports velocity, then pressure corrections balance the flux through each cell. Compare the RMS divergence with and without those corrections.',"网格固定，流体穿过单元。先回溯速度场搬运物理量，再解压力方程，让流入与流出趋于平衡。试试将压力迭代设为零。")
+},{
+name:tr('MPM',"MPM 形变"),title:tr('Deformable solids with MPM',"可变形物体与 MPM"),icon:'mpm',
+intro:tr('Watch an elastic block compress and rebound. Switch views to see how particles and the grid share data.',"观察弹性方块落地、压缩和回弹，切换视图追踪物质点和背景网格之间的数据传递。"),
+hint:tr('Drag the block to apply a force.',"拖动方块施力，地面会阻止物质点继续下落"),
+init:{mode:0,E:60000,g:9.8,damp:.35,grid:false,stress:true},choice:tr('Display',"显示方式"),modes:[tr('Solid',"连续体"),tr('Particles',"物质点"),tr('Grid velocity',"网格速度")],
+ranges:[['E',tr('Young’s modulus',"杨氏模量"),'E',25000,120000,1000,0,'Pa'],['g',tr('Gravity',"重力加速度"),'g',0,20,.2,1,'m/s<sup>2</sup>'],['damp',tr('Damping',"速度阻尼"),'γ',0,2,.05,2,'s<sup>−1</sup>']],
+switches:[['grid',tr('Grid',"背景网格")],['stress',tr('Compression',"压缩深浅")]],
+readings:[[tr('Particles',"物质点"),tr('',"个")],[tr('Center height',"质心高度"),'m'],[tr('Mean area ratio',"平均面积比"),'%',blue],[tr('Peak compression',"最大压缩率"),'%',orange]],
+lines:[[tr('Peak compression %',"最大压缩率 %"),orange,3]],
+formula:'F<sub>n+1</sub> = (I + Δt C) F<sub>n</sub><br>J = det F',
+key:tr('Material points carry the deformation gradient F. Darker regions have a smaller local area ratio J. Raise Young’s modulus and compare the peak compression.',"物质点携带形变梯度 F，网格暂存质量和动量。J 表示局部面积比。压缩时 J 小于 1，灰度加深。调高杨氏模量，比较最大压缩率。")
+},{
+name:tr('Engine',"引擎拆解"),title:tr('How does a physics engine work?',"一个物理引擎怎样工作？"),icon:'flow',
+intro:tr('Switch motion, collision detection and rendering on or off to see what each one does.',"独立开关物理更新、碰撞检测与渲染，看看一次仿真循环中的每个环节各做了什么。"),
+hint:tr('Drag either disk, then step through the update.',"拖动 A、B 改变位置，试试关闭其中一个模块"),
+init:{mode:0,physics:true,collision:true,render:true},choice:tr('Run in isolation',"模块组合"),modes:[tr('All on',"全部"),tr('Physics',"仅物理"),tr('Collision',"仅碰撞"),tr('Render',"仅渲染")],
+ranges:[],switches:[],
+readings:[[tr('Position A',"A 横坐标"),'m',blue],[tr('Position B',"B 横坐标"),'m',orange],[tr('Penetration',"检测到的穿透"),'m'],[tr('Impulse',"球间冲量"),'N·s']],
+lines:[[tr('Position A',"A 横坐标"),blue,0],[tr('Position B',"B 横坐标"),orange,1]],
+formula:tr('Motion → Contact → Drawing',"状态更新 → 接触求解 → 绘制"),
+key:tr('Turn off collisions to let the disks pass through each other. Turn off rendering to track their motion in the graph alone.',"按下开始，两球先靠近、再反弹。关掉碰撞，两球互相穿过。关掉渲染，计算仍可继续，底部读数来自状态数据。")
+}];}
+let lessons=lessonData();
+const order=[6,0,1,2,4,3,5];
+function makeDemo(root,chapter){
+const $=q=>root.querySelector(q.replace(/#([a-zA-Z]+)/g,'[data-ui="$1"]'));
+$('.speed').insertAdjacentHTML('beforeend',icon('down'));
+const view=$('#view'),ctx=view.getContext('2d'),graph=$('#graph'),gc=graph.getContext('2d');
+const W=12,H=5.6,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),speed=o=>Math.hypot(o.vx,o.vy);
+
+let id=0,L,P,S,t=0,running=false,lag=0,last=0,history=[],drag=null,unit=1,clockStep=0,dirty=true;
+const pref=lessons.map(l=>({...l.init}));
+const steps=()=>[1/120,[.1,.2,.5][P.mode],1/90,1/240,1/60,1/480,1/120][id];
+let message=['',''];
+function notice(en='',zh=''){message=[en,zh];renderNotice()}
+function renderNotice(){
+ const text=tr(...message);$('#notice').hidden=!text;$('#notice').textContent=text;
+}
+const normalLabel=()=>tr('Normal velocity (m/s) · positive from A to B','法向速度 (m/s) · A 指向 B 为正');
+function run(on){
+ if(on&&S.finished)reset();
+ running=on;lag=0;last=performance.now();
+ playLabels();if(on)notice();dirty=true;
+}
+function playLabels(){
+ const on=running;
+ $('#play').innerHTML=on?icon('pause')+tr('Pause',"暂停"):icon('play')+(S?.finished?tr('Replay',"重播"):t?tr('Resume',"继续"):tr('Start',"开始"));
+ $('#status').textContent=id===1&&S?.finished?tr('Done','完成'):on?tr('Running',"运行中"):t?tr('Paused',"已暂停"):tr('Ready',"就绪");
+ $('#lamp').classList.toggle('on',on);
+}
+function restartClock(){
+ t=0;history=[];clockStep=0;run(false);notice();sample();
+ $('#dt').textContent='Δt = '+(id===1?steps()+' s':'1/'+Math.round(1/steps())+' s');
+}
+function reset(){
+ drag=null;S=[rigidInit,fallInit,waterInit,netInit,gridInit,mpmInit,engineInit][id]();restartClock();
+}
+function hint(){
+ let m=L.hint;
+ if(id===4&&!P.vectors)m=tr('Drag to add dye and momentum.',"拖动注入染料和动量");
+ if(id===0&&!P.vectors)m=tr('Drag either disk to move it.',"拖动小球调整位置");
+ if(id===0&&P.mode===2)m=tr('Drag a disk to change its release height.',"拖动小球改变释放高度");
+ if(id===2&&P.near)m=tr('Tap a particle to see its neighbors. Drag to stir.',"点选粒子查看邻居，拖动可以搅动水流");
+ $('.hint').innerHTML=icon(id===1?'integral':'hand')+m;
+}
+function build(){
+ hint();
+ const params=$('#params');params.innerHTML='<div><div class="label">'+L.choice+'</div><div class="segments">'+L.modes.map((m,i)=>'<button aria-pressed="'+(P.mode===i)+'">'+m+'</button>').join('')+'</div></div>';
+ params.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+ if(P.mode===i)return;P.mode=i;if(id===6)modulesList().forEach(([k],j)=>P[k]=i===0||i===j+1);build();if(id!==5)reset();else dirty=true;syncNotes();
+ });
+ const ranges=L.ranges.slice();
+ if(id===0&&P.mode===1)ranges.splice(1,0,['mu',tr('Contact friction',"球间摩擦系数"),'μ',0,1,.05,2,'']);
+ $('#key').textContent=id===0&&P.mode===1?tr('Normal impulses pass through the center. Friction adds a torque. Watch the rim marks and angular velocities as you vary μ. The energy reading includes spin.',"法向冲量通过圆心。切向摩擦冲量产生力矩，让圆盘自转。把 μ 设为 0，对照白色标记和角速度 ω。总动能包含平动与转动。"):L.key;
+ for(const [key,label,symbol,min,max,step,prec,u] of ranges){
+ const field=document.createElement('label');field.className='range';
+ field.innerHTML='<div class="field"><span>'+label+' <i>'+symbol+'</i></span><output></output></div><input aria-label="'+label.replace(/<[^>]*>/g,'')+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+P[key]+'">';
+ const input=field.querySelector('input');
+ function sync(){field.querySelector('output').innerHTML=P[key].toFixed(prec)+(u?' '+u:'');input.style.setProperty('--pos',((P[key]-min)/(max-min)*100)+'%')}
+ input.oninput=()=>{P[key]=+input.value;sync();dirty=true;
+ if(id===1)reset();
+ if(id===4&&key==="force")reset();
+ if(id===0&&key!=='e'){S.a.m=P.ma;S.b.m=P.mb}
+ if(id===3)S.ball.m=P.m;
+ if(!t){history=[];sample()}
+ syncNotes();
+ };
+ sync();params.append(field);
+ }
+ if(id===6)enginePanel();
+ $('#switches').innerHTML=L.switches.map(([k,l])=>'<label class="switch"><input type="checkbox" '+(P[k]?'checked':'')+'>'+l+'</label>').join('');
+ $('#switches').querySelectorAll('input').forEach((b,i)=>b.onchange=()=>{P[L.switches[i][0]]=b.checked;hint();dirty=true});
+}
+function loadLesson(n){
+ id=n;P=pref[id];renderLabels();reset();
+}
+function renderLabels(){
+ L=lessons[id];
+ const staticLabels=[
+ ['flow','Time step','仿真流程'],['step','Step','单步'],['reset','Reset','重置'],
+ ['sliders','Controls','实验参数'],['undo','Defaults','恢复默认'],
+ ['pulse','Live data','实时观测'],['bulb','Key idea','核心原理']
+ ];
+ for(const [key,en,zh] of staticLabels){
+ const el=root.querySelector('[data-icon="'+key+'"]');
+ el.innerHTML=icon(key)+tr(en,zh);
+ }
+ $('#stopLabel span').textContent=tr('Pause on impact','碰撞时暂停');
+ $('#engineLabel').lastChild.nodeValue=tr('Pause on contact','接触暂停');
+ $('#step').title=tr('Advance one physics step (→)','向前推进一个物理时间步 (→)');
+ $('#reset').title=tr('Reset the scene and keep the parameters (R)','保留参数，回到初始状态 (R)');
+ $('#speed').title=tr('Playback speed does not change the physics step','播放倍速不改变物理步长');
+ $('#speed').setAttribute('aria-label',tr('Playback speed','播放倍速'));
+ $('.stage').setAttribute('aria-label',tr('2D simulation','二维仿真'));
+ graph.setAttribute('aria-label',tr('Measurements over simulation time','物理量随仿真时间变化的曲线'));
+ $('#num').textContent='0'+(order.indexOf(id)+1);$('h1').textContent=L.title;$('#intro').textContent=L.intro;
+
+ view.setAttribute('aria-label',L.title+tr('. ','。')+L.hint);
+ $('#stopLabel').hidden=id!==0;$('#engineLabel').hidden=id!==6||!P.physics||!P.collision;
+ $('#derive').innerHTML=icon('pen')+tr('Derivation','手写推导');
+ $('#formula').innerHTML=L.formula;$('#key').textContent=L.key;
+ $('#readings').innerHTML=L.readings.map(([label,u,c])=>'<div class="reading"><p>'+(c?dot(c):'')+label+'</p><b></b><small>'+u+'</small></div>').join('');
+ $('#legend').innerHTML=L.lines.map(([l,c])=>'<span><i style="color:'+c+'"></i>'+l+'</span>').join('');
+ build();
+}
+function translate(){
+ const opened=root.querySelector('.inline:not([hidden]) details[open]');
+ renderLabels();playLabels();renderNotice();
+ const comparison=$('#comparison span');
+ if(comparison)comparison.textContent=normalLabel();
+ syncNotes();
+ if(opened)root.querySelector('.inline:not([hidden]) details').open=true;
+ dirty=true;
+}
+function ball(x,y,vx,vy,m,r,c,name){return {x,y,vx,vy,m,r,c,name,w:0,theta:0,path:[]}}
+function particleStep(b,h,g){
+ b.vy+=g*h;b.x+=b.vx*h;b.y+=b.vy*h;
+}
+function walls(b,e,g,h){
+ let hit=false;
+ for(let [k,v,lim] of [['x','vx',W],['y','vy',H]]){
+ let s=b[k]<b.r?1:b[k]>lim-b.r?-1:0;
+ if(s){
+ b[k]=s>0?b.r:lim-b.r;
+ if(s*b[v]<0){
+ hit=hit||Math.abs(b[v])>.1;b[v]=-e*b[v];
+ if(k==='y'&&s===-1&&Math.abs(b[v])<g*h*1.6)b[v]=0;
+ }
+ }
+ }return hit;
+}
+
+function inertia(o){return .5*o.m*o.r**2}
+function kinetic(o){return .5*(o.m*speed(o)**2+inertia(o)*o.w**2)}
+
+function rigidInit(){
+ const a=ball(2.85,3.43,2.5/Math.hypot(1,.2),-.5/Math.hypot(1,.2),P.ma,.69,blue,'A');
+ const b=ball(9.15,2.17,-1.5/Math.hypot(1,.2),.3/Math.hypot(1,.2),P.mb,.69,orange,'B');
+ if(P.mode===1){a.vx=2.5;b.vx=-1.5;a.vy=b.vy=0;a.y=3.25;b.y=2.35}
+ if(P.mode===2){a.y=1.35;b.y=2.7;a.vx=b.vx=a.vy=b.vy=0}
+ return {a,b,g:P.mode===2?9.8:0,contact:null};
+}
+function trace(b,count=100){b.path.push([b.x,b.y]);if(b.path.length>count)b.path.shift()}
+function rigidStep(h){
+ const {a,b,g}=S;
+ let wall=false;
+ for(let o of [a,b]){
+ if(clockStep%3===0)trace(o);
+ particleStep(o,h,g);o.theta+=o.w*h;if(walls(o,P.e,g,h))wall=true;
+ }
+ let x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y),r=a.r+b.r;
+ if(d<r){
+
+ let rem=0;
+ if(!wall&&g===0){
+ const vx=b.vx-a.vx,vy=b.vy-a.vy,v2=vx*vx+vy*vy,pv=x*vx+y*vy;
+ if(v2>1e-14&&pv<0){
+ const back=(pv+Math.sqrt(pv*pv+v2*(r*r-d*d)))/v2;
+ if(back<=h+1e-10){
+ rem=back;
+ for(const o of [a,b]){o.x-=o.vx*rem;o.y-=o.vy*rem;o.theta-=o.w*rem}
+ x=b.x-a.x;y=b.y-a.y;d=Math.hypot(x,y);
+ }
+ }
+ }
+ let nx=d?x/d:1,ny=d?y/d:0,im=1/a.m+1/b.m;
+ const u=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+ const j=u<0?-(1+P.e)*u/im:0,an=a.vx*nx+a.vy*ny,bn=b.vx*nx+b.vy*ny;
+
+ const before=kinetic(a)+kinetic(b),friction=P.mode===1?P.mu*j:0;
+ const slip=(b.vy-a.vy)*nx-(b.vx-a.vx)*ny-b.w*b.r-a.w*a.r;
+ const jt=clamp(-slip/(im+a.r**2/inertia(a)+b.r**2/inertia(b)),-friction,friction);
+ for(const o of [a,b]){
+ let q=(o===a?-1:1)/o.m;
+ o.x+=q*(r-d)*nx/im;o.y+=q*(r-d)*ny/im;
+ o.vx+=q*(j*nx-jt*ny);o.vy+=q*(j*ny+jt*nx);
+ o.w-=o.r*jt/inertia(o);
+ walls(o,P.e,g,h);
+ }
+ if(u<-.015){
+ S.contact={nx,ny,x:a.x+a.r*nx,y:a.y+a.r*ny,time:t,j,u};
+ const sign=v=>(v<-.005?'−':v>.005?'+':'')+Math.abs(v).toFixed(2);
+ $('#comparison').innerHTML='<span>'+normalLabel()+'</span><b>A '+sign(an)+' → '+sign(an-j/a.m)+'</b><b>B '+sign(bn)+' → '+sign(bn+j/b.m)+'</b>';
+ if($('#stop').checked){run(false);const lost=Math.max(0,before-kinetic(a)-kinetic(b)).toFixed(2);
+ notice('Normal impulse '+j.toFixed(2)+' N·s  /  Energy lost '+lost+' J','法向冲量 '+j.toFixed(2)+' N·s　|　动能损失 '+lost+' J')}
+ }
+ if(rem>0)for(const o of [a,b]){
+ o.x+=o.vx*rem;o.y+=o.vy*rem;o.theta+=o.w*rem;
+ if(walls(o,P.e,g,h))wall=true;
+ }
+ }
+ if(wall&&$('#stop').checked&&!$('#notice').textContent){run(false);notice('Wall impact · external impulse applied','触壁反弹 · 墙面对系统施加了外冲量')}
+}
+
+const tau=Math.PI*2;
+const neat=x=>String(+x.toFixed(4));
+function fallInit(){return {v:0,y:0,oldV:0,oldY:0,finished:false}}
+function fallStep(h){
+ S.oldV=S.v;S.oldY=S.y;
+ S.v+=P.g*h;
+ S.y+=S.v*h;
+ t=clockStep*h;
+ if(clockStep===Math.round(1/h)){S.finished=true;run(false)}
+}
+function fallValues(){
+ const exact=.5*P.g*t*t;
+ return [S.v,S.y,exact,S.y-exact];
+}
+function drawFall(){
+ const h=steps(),v=S.oldV+P.g*h,y=S.oldY+v*h,step=clockStep||1;
+ const sy=d=>1.03+d*.48,small=unit<36;
+ line(1.26,1.02,1.26,4.89,gray);
+ for(let d=0;d<=8;d++){
+  line(1.13,sy(d),1.44,sy(d),gray);
+  if(d%2===0)txt(d+' m',1,sy(d),gray,.24,'right');
+ }
+ line(1.45,1.03,4.54,1.03,'#aaa',.017,[.06,.065]);
+ line(2.44,1.03,2.44,4.83,'#aaa',.017,[.06,.065]);
+ if(P.trail)for(const [,a] of history.slice(0,-1))disk(2.44,sy(a[1]),.064,'#888');
+ disk(2.44,sy(S.y),.17,blue);
+ if(P.exact){
+  const Y=sy(.5*P.g*t*t);
+  line(2.68,Y,3.26,Y,gray,.018,[.055,.05]);
+  ctx.strokeStyle=blue;ctx.lineWidth=.031;ctx.strokeRect(3.3,Y-.085,.17,.17);
+  txt(tr('Exact','精确'),3.62,Y,gray,.25,'left');
+ }
+ line(4.94,.93,4.94,4.85,'#aaa',.016,[.06,.08]);
+ const label=clockStep?tr('Step '+step,'第 '+step+' 步'):tr('Next step','下一步');
+ txt(label+'    '+neat((step-1)*h)+' → '+neat(step*h)+' s',8.42,1.15,blue,.34,'center',650);
+ txt(tr('1. Update speed','① 先算速度'),5.54,2,gray,.29,'left');
+ txt(neat(S.oldV)+' + '+P.g+' × '+h+' = '+neat(v)+' m/s',8.45,2.62,blue,small?.35:.37);
+ txt(tr('2. Update distance','② 再算下落距离'),5.54,3.46,gray,.29,'left');
+ txt(neat(S.oldY)+' + '+neat(v)+' × '+h+' = '+neat(y)+' m',8.45,4.12,blue,.34);
+}
+
+const nx=90,ny=42,stride=nx+1,dx=W/nx;
+function gridInit(){
+ const buffer=()=>new Float64Array(stride*(ny+1));
+ const q={u:buffer(),v:buffer(),a:buffer(),b:buffer(),un:buffer(),vn:buffer(),an:buffer(),bn:buffer(),before:0,after:0,max:0};
+ const center=P.mode===1?2.4:3.6;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+ const k=j*stride+i,x=(i+.5)*dx,y=(j+.5)*dx;
+ for(let s of [-1,1]){
+ const X=x-6-s*center*.58,Y=y-2.8;
+ q[s<0?'a':'b'][k]=Math.exp(-2*(X*X+Y*Y));
+ if(P.mode===0){
+ const U=X-dx/2,V=Y-dx/2;
+ if(i)q.u[k]+=-s*P.force*Y*Math.exp(-.43*(U*U+Y*Y));
+ if(j)q.v[k]+=s*P.force*X*Math.exp(-.43*(X*X+V*V));
+ }else if(P.mode===1&&i)q.u[k]-=s*P.force*Math.exp(-.7*((X-dx/2)**2+Y*Y));
+ }
+ }
+ q.before=q.after=divergence(q);q.max=gridMax(q);return q;
+}
+function divergence(q){
+ let sum=0;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+ const k=j*stride+i;sum+=(q.u[k+1]-q.u[k]+q.v[k+stride]-q.v[k])**2;
+ }
+ return Math.sqrt(sum/(nx*ny))/dx;
+}
+function gridMax(q){
+ let m=0;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+ let k=j*stride+i;
+ m=Math.max(m,(q.u[k+1]+q.u[k])**2+(q.v[k+stride]+q.v[k])**2);
+ }return Math.sqrt(m)*.5;
+}
+function bilinear(data,x,y,w,h){
+ x=clamp(x,0,w-1.000001);y=clamp(y,0,h-1.000001);
+ const i=Math.floor(x),j=Math.floor(y),k=i+j*stride,a=x-i,b=y-j;
+ return (1-b)*((1-a)*data[k]+a*data[k+1])+b*((1-a)*data[k+stride]+a*data[k+stride+1]);
+}
+function gridStep(h){
+ const q=S,r=h/dx,{u,v,un,vn}=q;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+ const k=j*stride+i;
+ if(i)un[k]=bilinear(u,i-r*u[k],j-r*.25*(v[k]+v[k-1]+v[k+stride]+v[k+stride-1]),nx+1,ny);
+ if(j)vn[k]=bilinear(v,i-r*.25*(u[k]+u[k+1]+u[k-stride]+u[k-stride+1]),j-r*v[k],nx,ny+1);
+ if(drag?.kind==='ink'){
+ const w=Math.exp(-5*((i*dx-drag.x)**2+(j*dx-drag.y)**2));
+ if(i)un[k]+=w*(drag.vx-un[k])*.48;
+ if(j)vn[k]+=w*(drag.vy-vn[k])*.48;
+ q.a[k]=Math.max(q.a[k],w);
+ }
+ }
+ q.u=un;q.v=vn;q.un=u;q.vn=v;
+ if(drag){drag.vx*=.75;drag.vy*=.75}
+ q.before=divergence(q);
+
+ for(let n=0;n<P.it;n++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+ const k=j*stride+i,l=i>0,r=i<nx-1,b=j>0,d=j<ny-1;
+ const inc=-(un[k+1]-un[k]+vn[k+stride]-vn[k])/(l+r+b+d);
+ if(l)un[k]-=inc;if(r)un[k+1]+=inc;if(b)vn[k]-=inc;if(d)vn[k+stride]+=inc;
+ }
+ q.after=divergence(q);q.max=gridMax(q);
+ const fade=Math.exp(-P.fade*h);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+ const k=j*stride+i,x=i-.5*r*(un[k]+un[k+1]),y=j-.5*r*(vn[k]+vn[k+stride]);
+ q.an[k]=fade*bilinear(q.a,x,y,nx,ny);q.bn[k]=fade*bilinear(q.b,x,y,nx,ny);
+ }
+ [q.a,q.an]=[q.an,q.a];[q.b,q.bn]=[q.bn,q.b];
+}
+function meshLines(cell){
+ for(let x=0;x<W;x+=cell)line(x,0,x,H,'#89898937',.011);
+ for(let y=0;y<H;y+=cell)line(0,y,W,y,'#89898937',.011);
+}
+function drawGrid(){
+ const {a,b,u,v}=S;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+ const k=i+j*stride,d=a[k]+b[k];if(d<.002)continue;
+ ctx.fillStyle='rgba(0,0,0,'+Math.min(.91,Math.sqrt(d)*(.97*a[k]+.48*b[k])/d)+')';
+ ctx.fillRect(i*dx,j*dx,dx+.006,dx+.006);
+ }
+ if(P.grid)meshLines(dx);
+ if(P.vectors)for(let j=2;j<ny;j+=4)for(let i=2;i<nx;i+=4){
+ const k=i+j*stride,x=(i+.5)*dx,y=(j+.5)*dx,vx=(u[k]+u[k+1])/2,vy=(v[k]+v[k+stride])/2,m=Math.hypot(vx,vy);
+ if(m<.025)continue;
+ const z=Math.min(.43,.09+.135*m)/m;
+ arrow(x,y,x+z*vx,y+z*vy,a[k]>.34?'#fff':'#171717',.019,.075);
+ }
+}
+
+const dh=.2,mpW=61,mpH=29,side=20,ground=5.2;
+function mpmInit(){
+ const ps=[];
+ for(let j=0;j<side;j++)for(let i=0;i<side;i++){
+ const x=(i-9.5)*.1,y=(j-9.5)*.1;
+ ps.push({x:5.4+x*Math.cos(.18)-y*Math.sin(.18),y:1.55+x*Math.sin(.18)+y*Math.cos(.18),vx:.65,vy:0,
+ f:1,g:0,h:0,l:1,a:0,b:0,c:0,d:0,J:1});
+ }
+ const buf=()=>new Float64Array(mpW*mpH);
+ return {ps,m:buf(),u:buf(),v:buf(),stats:[ps.length,ground-1.55,100,0]};
+}
+function weights(x){return [.5*(1.5-x)**2,.75-(x-1)**2,.5*(x-.5)**2]}
+function mpmStep(dt){
+ const {ps,m,u,v}=S,mu=.4*P.E,lambda=mu,B=4/(dh*dh),decay=Math.exp(-P.damp*dt);
+ m.fill(0);u.fill(0);v.fill(0);
+ for(let p of ps){
+ const {f,g,h,l,J}=p;
+ const len=Math.hypot(f+l,h-g)||1,co=(f+l)/len,si=(h-g)/len;
+
+ const bulk=lambda*(J-1)*J,K=-.01*dt*B;
+ const a=p.a+K*(2*mu*((f-co)*f+(g+si)*g)+bulk);
+ const b=p.b+K*2*mu*((f-co)*h+(g+si)*l);
+ const c=p.c+K*2*mu*((h-si)*f+(l-co)*g);
+ const d=p.d+K*(2*mu*((h-si)*h+(l-co)*l)+bulk);
+ const ix=p.ix=Math.floor(p.x/dh-.5),iy=p.iy=Math.floor(p.y/dh-.5);
+ const wx=p.wx=weights(p.x/dh-ix),wy=p.wy=weights(p.y/dh-iy);
+ for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+ const k=ix+i+(iy+j)*mpW,w=wx[i]*wy[j],x=(ix+i)*dh-p.x,y=(iy+j)*dh-p.y;
+ m[k]+=w;u[k]+=w*(p.vx+a*x+b*y);v[k]+=w*(p.vy+c*x+d*y);
+ }
+ }
+ for(let k=0;k<m.length;k++)if(m[k]>1e-12){
+ const i=k%mpW,j=Math.floor(k/mpW);
+ u[k]=u[k]/m[k]*decay;v[k]=(v[k]/m[k]+P.g*dt)*decay;
+ if(drag?.kind==='pull'){
+ const w=Math.exp(-1.8*((i*dh-drag.p.x)**2+(j*dh-drag.p.y)**2));
+ u[k]+=dt*w*(115*clamp(drag.x-drag.p.x,-1,1)-13*u[k]);
+ v[k]+=dt*w*(115*clamp(drag.y-drag.p.y,-1,1)-13*v[k]);
+ }
+ if((i<=2&&u[k]<0)||(i>=mpW-3&&u[k]>0))u[k]=0;
+ if((j<=2&&v[k]<0)||(j>=26&&v[k]>0))v[k]=0;
+ }
+ let ysum=0,total=0,minJ=1;
+ for(let p of ps){
+ let vx=0,vy=0,a=0,b=0,c=0,d=0;
+ for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+ const k=p.ix+i+(p.iy+j)*mpW,w=p.wx[i]*p.wy[j],x=(p.ix+i)*dh-p.x,y=(p.iy+j)*dh-p.y;
+ vx+=w*u[k];vy+=w*v[k];a+=B*w*u[k]*x;b+=B*w*u[k]*y;c+=B*w*v[k]*x;d+=B*w*v[k]*y;
+ }
+ const {f,g,h,l}=p;
+ p.a=a;p.b=b;p.c=c;p.d=d;p.vx=vx;p.vy=vy;
+ p.x=clamp(p.x+dt*vx,.21,W-.21);p.y=clamp(p.y+dt*vy,.21,ground);
+ p.f=f+dt*(a*f+b*h);p.g=g+dt*(a*g+b*l);
+ p.h=h+dt*(c*f+d*h);p.l=l+dt*(c*g+d*l);
+ p.J=p.f*p.l-p.g*p.h;
+ ysum+=p.y;total+=p.J;minJ=Math.min(minJ,p.J);
+ }
+ S.stats=[ps.length,ground-ysum/ps.length,100*total/ps.length,100*(1-minJ)];
+ if(!(minJ>.02)||!Number.isFinite(total)){S.finished=true;run(false);notice('Excessive compression. Reset and try a stiffer material.','局部压缩过大。请重置后尝试提高材料刚度。')}
+}
+function drawMPM(){
+ const {ps,m,u,v}=S;
+ if(P.grid||P.mode===2)meshLines(dh);
+ ctx.fillStyle='#afafaf';ctx.fillRect(0,ground,W,H-ground);line(0,ground,W,ground,'#404040',.035);
+ for(let x=0;x<W;x+=.24)line(x,ground,x-.24,H,'#787878',.015);
+ const shade=p=>{const z=P.stress?clamp((1-p.J)*4,0,1):0;return 'hsl(0 0% '+((P.mode?46:69)-z*(P.mode?44:64))+'%)'};
+ if(!P.mode){
+ for(let j=0;j<side-1;j++)for(let i=0;i<side-1;i++){
+ const k=j*side+i,p=ps[k];ctx.beginPath();
+ for(let n of [k,k+1,k+side+1,k+side])ctx.lineTo(ps[n].x,ps[n].y);
+ ctx.closePath();ctx.fillStyle=ctx.strokeStyle=shade(p);ctx.lineWidth=.015;ctx.fill();ctx.stroke();
+ }
+ for(let i of [0,4,8,11,15,19])for(let j=0;j<side-1;j++)for(let s of [1,side]){
+ const k=(s===1?i*side:i)+j*s;line(ps[k].x,ps[k].y,ps[k+s].x,ps[k+s].y,'#ffffff88',.014);
+ }
+ }else{
+ for(let p of ps)disk(p.x,p.y,P.mode===1?.041:.022,shade(p));
+ if(P.mode===2)for(let k=0;k<m.length;k++)if(m[k]>.001){
+ const x=k%mpW*dh,y=Math.floor(k/mpW)*dh,len=Math.hypot(u[k],v[k]);
+ disk(x,y,.025,'#3b3b3b');
+ if(len>.01){const c=Math.min(.26,.07*len+.055)/len;arrow(x,y,x+c*u[k],y+c*v[k],'#353535',.014,.055)}
+ }
+ }
+ if(drag?.kind==='pull')line(drag.x,drag.y,drag.p.x,drag.p.y,orange,.03,[.06,.04]);
+ if(P.stress&&unit>43){txt(tr('Compression','压缩率'),10.13,1.15,gray,.18);for(let i=0;i<=20;i++){ctx.fillStyle=shade({J:1-i/80});ctx.fillRect(9.36+i*.075,1.4,.08,.08)}txt('0',9.36,1.67,gray,.16);txt('25%+',10.88,1.67,gray,.16)}
+}
+const modulesList=()=>[['physics',tr('Physics',"物理更新"),tr('Advance position using velocity',"由速度推进位置")],['collision',tr('Collision detection',"碰撞检测"),tr('Find contact and compute impulses',"检测重叠，按需计算冲量")],['render',tr('Rendering',"画面渲染"),tr('Draw the disks at their current positions',"把状态画成可见的球")]];
+function enginePanel(){
+ const opts=document.createElement('div');opts.dataset.ui='moduleRows';
+ const update=()=>{
+ $('#engineLabel').hidden=!P.physics||!P.collision;
+ const sum=modulesList().filter(([k])=>P[k]).length;
+ P.mode=sum===3?0:sum===1?modulesList().findIndex(([k])=>P[k])+1:-1;
+ root.querySelectorAll('.segments button').forEach((b,i)=>b.setAttribute('aria-pressed',P.mode===i));
+ $('#key').textContent=(!P.physics?tr('The clock runs while positions stay fixed. ',"物理更新关闭，时钟仍在走，球不会自己运动。"):!P.collision?tr('The disks pass through each other and the walls. ',"球的位置继续更新。没有接触检测，球会彼此穿过，也能穿过边界。"):tr('The disks move until contact changes their velocities. ',"位置由速度推进，两球相遇时用冲量修正速度。"))+(!P.render?(P.collision?tr('Drag the dashed outlines to test for overlap.',"虚线圈是碰撞调试视图，可以拖动检测重叠。"):tr('Watch the position graph while rendering is off.',"渲染关闭时，直接查看下方坐标和曲线。")):tr('The renderer draws the latest positions.',"渲染器把当前位置画出来。"));
+ $('.hint').innerHTML=icon(P.render||P.collision?'hand':'integral')+(P.render||P.collision?tr('Drag either disk, then step through the update.',"拖动 A、B 调整位置，按单步检查状态"):tr('Rendering is off. Follow the position graph below.',"画面渲染已关闭，状态读数仍可查看"));
+ };
+ modulesList().forEach(([key,name,desc])=>{
+ const label=document.createElement('label');label.className='moduleRow';
+ label.innerHTML='<span><strong>'+name+'</strong><small>'+desc+'</small></span><span class="switch"><input aria-label="'+name+'" type="checkbox" '+(P[key]?'checked':'')+'></span>';
+ label.querySelector('input').onchange=e=>{P[key]=e.target.checked;update();S.impulse=0;engineDetect(false);notice();dirty=true};
+ opts.append(label);
+ });
+ $('#params').append(opts);update();
+}
+function engineInit(){
+ const a=ball(2.8,2.82,2,0,1,.67,blue,'A'),b=ball(9.2,2.82,-2,0,1,.67,orange,'B');
+ return {a,b,depth:0,impulse:0,hit:false};
+}
+function engineDetect(resolve){
+ const {a,b}=S;
+ const d=Math.hypot(b.x-a.x,b.y-a.y);
+ S.depth=P.collision?Math.max(0,a.r+b.r-d):0;S.hit=P.collision&&d<=a.r+b.r+1e-9;
+ S.impulse=0;
+ if(!S.hit||!resolve)return;
+ const nx=d?(b.x-a.x)/d:1,ny=d?(b.y-a.y)/d:0;
+ S.impulse=Math.max(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny);
+ for(let o of [a,b]){
+ const sign=o===a?-1:1;
+ o.x+=nx*sign*S.depth/2;o.y+=ny*sign*S.depth/2;
+ o.vx+=nx*sign*S.impulse;o.vy+=ny*sign*S.impulse;
+ }
+ if(S.impulse>.01&&$('#engineStop').checked){run(false);notice('Contact · impulse '+S.impulse.toFixed(1)+' N·s on each disk','碰撞 · 每个球所受冲量大小为 '+S.impulse.toFixed(1)+' N·s')}
+}
+function engineStep(h){
+ if(P.physics)for(let o of [S.a,S.b]){
+ particleStep(o,h,0);if(P.collision)walls(o,1,0,h);
+ }
+ engineDetect(P.physics);
+ if([S.a,S.b].some(o=>o.x<-.7||o.x>W+.7||o.y<-.7||o.y>H+.7)){
+ run(false);S.finished=true;notice('A disk left the scene. Replay to start over.','小球已离开视野，点击重播重新开始。');
+ }
+}
+function drawEngine(){
+ const {a,b}=S;
+ if(P.render){
+ axes();
+ for(let o of [a,b]){
+ sphere(o);
+ if(P.physics&&speed(o)>.001){
+ const a=o.vx/speed(o),b=o.vy/speed(o),end=.81+.6*speed(o);
+ arrow(o.x+.8*a,o.y+.8*b,o.x+end*a,o.y+end*b,'#181818',.036,.19);
+ if(!t)txt(speed(o).toFixed(1)+' m/s',o.x+(end+.8)*a*.5,o.y-.27,'#222',.225);
+ }
+ const offset=unit<45&&Math.abs(S.a.x-S.b.x)*unit<65&&Math.abs(S.a.y-S.b.y)<.65?(o===S.a?-1:1)*(S.a.x<=S.b.x?1:-1)*1.01:0;
+ txt('x = '+o.x.toFixed(2)+' m',clamp(o.x+offset,1,W-1),o.y+1.04,'#333',.218,'center',600);
+ }
+ if(!P.collision&&Math.abs(a.x-b.x)<1.5)txt(tr('No collision response','无碰撞响应'),6,1.18,'#737373',.22);
+ }else if(!P.collision){
+ txt(tr('Rendering is off','场景渲染已关闭'),6,2.12,gray,.28);
+ txt('A   ( '+a.x.toFixed(2)+' , '+(H-a.y).toFixed(2)+' ) m',6,2.84,blue,.25);
+ txt('B   ( '+b.x.toFixed(2)+' , '+(H-b.y).toFixed(2)+' ) m',6,3.32,orange,.25);
+ }else{
+ txt(tr('Collision debug view','碰撞调试视图'),6,1.04,gray,.205);
+ }
+ if(P.collision){
+ for(let o of [a,b]){
+ if(!P.render||S.hit){
+ ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,tau);
+ ctx.fillStyle=S.hit?'#7c7c7c26':'#7575750b';ctx.fill();ctx.setLineDash([.09,.06]);ctx.strokeStyle=S.hit?'#646464':o.c;ctx.lineWidth=.032;ctx.stroke();ctx.setLineDash([]);
+ if(!P.render){disk(o.x,o.y,.045,o.c);txt(o.name,o.x,o.y-.32,o.c,.23)}
+ }
+ }
+ if(S.hit){
+ const d=Math.hypot(b.x-a.x,b.y-a.y),nx=d?(b.x-a.x)/d:1,ny=d?(b.y-a.y)/d:0;
+ arrow(a.x,a.y,a.x+nx,a.y+ny,'#5f5f5f',.033,.13);
+ }
+ if(!P.physics||!P.render)txt(S.hit?tr('Contact · overlap ','接触 · 穿透 ')+S.depth.toFixed(3)+' m':tr('No contact','未接触'),6,4.47,S.hit?'#5b5b5b':teal,.225);
+ }
+}
+
+const spacing=.173,R=spacing*2,R2=R*R,rho0=3.1875,cols=38;
+function waterInit(){
+ const ps=[];
+ function block(x,n,m){
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){
+ ps.push({x:x+i*spacing+.0008*Math.sin(i*13+j),y:H-(j+.52)*spacing,vx:0,vy:0,rho:0});
+ }}
+ if(P.mode===0)block(spacing*.52,23,23);
+ if(P.mode===1){block(spacing*.52,12,22);block(W-spacing*11.52,12,22)}
+ if(P.mode===2)block((W-spacing*68)/2,69,8);
+ const water={ps,head:new Int32Array(cols*22),pair:[],count:0,focus:Math.floor(ps.length*.52)};
+ neighbors(water);return water;
+}
+function neighbors(w){
+ const {ps,head,pair}=w;head.fill(-1);let count=0;
+ for(let i=0;i<ps.length;i++){
+ const p=ps[i],cell=cols*(1+Math.floor(p.y/R))+1+Math.floor(p.x/R);
+ p.rho=1;p.gx=p.gy=p.g2=p.dx=p.dy=0;
+ for(let y=-cols;y<=cols;y+=cols)for(let k=cell+y-1;k<=cell+y+1;k++){
+ for(let j=head[k];j>=0;j=ps[j].next){
+ let q=ps[j],x=p.x-q.x,y=p.y-q.y,r2=x*x+y*y;
+ if(r2>=R2)continue;
+ const u=1-r2/R2,f=u*u*u,g=-6*u*u/(rho0*R2),gx=x*g,gy=y*g;
+ p.rho+=f;q.rho+=f;p.gx+=gx;p.gy+=gy;q.gx-=gx;q.gy-=gy;
+ p.g2+=gx*gx+gy*gy;q.g2+=gx*gx+gy*gy;
+ const a=pair[count]||(pair[count]={});a.p=p;a.q=q;a.gx=gx;a.gy=gy;a.f=f;count++;
+ }
+ }
+ p.next=head[cell];head[cell]=i;
+ }
+ w.count=count;
+}
+function contain(p){
+ p.x=clamp(p.x,.085,W-.085);p.y=clamp(p.y,.085,H-.085);
+}
+function waterStep(h){
+ const {ps,pair}=S;
+ for(let p of ps){
+ p.x0=p.x;p.y0=p.y;
+ if(drag&&drag.kind==='stir'){
+ const x=p.x-drag.x,y=p.y-drag.y,r=Math.hypot(x,y),w=Math.max(0,1-r/1.3);
+ p.vx+=w*(drag.vx-p.vx)*.36;p.vy+=w*(drag.vy-p.vy)*.36;
+ }
+ particleStep(p,h,P.g);contain(p);
+ }
+ if(drag){drag.vx*=.85;drag.vy*=.85}
+ for(let it=0;it<P.it;it++){
+ neighbors(S);
+ for(let p of ps)p.lambda=-Math.max(0,p.rho/rho0-1)/(p.gx*p.gx+p.gy*p.gy+p.g2+15);
+ for(let i=0;i<S.count;i++){
+ const {p,q,gx,gy,f}=pair[i],l=p.lambda+q.lambda-.0008*f**4;
+ p.dx+=l*gx;p.dy+=l*gy;q.dx-=l*gx;q.dy-=l*gy;
+ }
+ for(let p of ps){p.x+=p.dx;p.y+=p.dy;contain(p)}
+ }
+ neighbors(S);
+ for(let p of ps){p.vx=(p.x-p.x0)/h;p.vy=(p.y-p.y0)/h}
+ if(P.vis)for(let i=0;i<S.count;i++){
+ const {p,q,f}=pair[i],a=P.vis*f/Math.max(p.rho,q.rho),x=a*(q.vx-p.vx),y=a*(q.vy-p.vy);
+ p.dx+=x;p.dy+=y;q.dx-=x;q.dy-=y;
+ }
+ for(let p of ps){
+ p.vx+=p.dx;p.vy+=p.dy;
+ let v=speed(p);if(v>14){p.vx*=14/v;p.vy*=14/v}
+ }
+}
+
+function netInit(){
+ const nodes=[],edges=[];
+ for(let j=0;j<4;j++)for(let i=0;i<=24;i++){
+ const x=1.2+i*.4,y=2.54+j*.32;
+ const p={x,y,x0:x,y0:y,vx:0,vy:0,m:.038,fixed:i===0||i===24,r:.047};
+ const connect=(offset,f)=>{const q=nodes[nodes.length-offset];edges.push({p,q,l:Math.hypot(x-q.x,y-q.y),f,strain:0})};
+ if(i)connect(1,1);
+ if(j){connect(25,1);if(i)connect(26,.65);if(i<24)connect(24,.65)}
+ nodes.push(p);
+ }
+ return {nodes,edges,ball:ball(6,1,0,0,P.m,.62,orange,''),force:0,stretch:0};
+}
+function netStep(h){
+ const {nodes,edges,ball:b}=S;let impulse=0;
+ const dt=h/6;
+ for(let s=0;s<6;s++){
+ for(let p of nodes){p.fx=0;p.fy=p.m*9.8}
+ S.stretch=0;
+ for(let e of edges){
+ const {p,q,l}=e,x=q.x-p.x,y=q.y-p.y,r=Math.hypot(x,y)||1e-8,nx=x/r,ny=y/r;
+ e.strain=(r-l)/l;S.stretch=Math.max(S.stretch,e.strain);
+ const f=e.f*(P.k*(r-l)+P.damp*((q.vx-p.vx)*nx+(q.vy-p.vy)*ny));
+ p.fx+=nx*f;p.fy+=ny*f;q.fx-=nx*f;q.fy-=ny*f;
+ }
+ for(let p of nodes){
+ if(p.fixed||p===drag?.o)continue;
+ p.vx+=p.fx*dt/p.m;p.vy+=p.fy*dt/p.m;
+ particleStep(p,dt,0);walls(p,.15,0,dt);
+ }
+ if(drag?.o!==b){particleStep(b,dt,9.8);walls(b,.35,9.8,dt)}
+ for(let p of nodes){
+ let x=p.x-b.x,y=p.y-b.y,r=Math.hypot(x,y),d=b.r+p.r-r;
+ if(d<=0)continue;
+ const nx=r?x/r:0,ny=r?y/r:1;
+ const ib=P.mode===0&&b!==drag?.o?1/b.m:0,ip=p.fixed||p===drag?.o?0:1/p.m;
+ if(!ib&&!ip)continue;
+ const u=(p.vx-b.vx)*nx+(p.vy-b.vy)*ny;
+ const j=Math.max(0,-u)/(ib+ip),q=d/(ib+ip);
+ p.x+=nx*q*ip;p.y+=ny*q*ip;b.x-=nx*q*ib;b.y-=ny*q*ib;
+ p.vx+=nx*j*ip;p.vy+=ny*j*ip;b.vx-=nx*j*ib;b.vy-=ny*j*ib;
+ impulse+=ib?j:0;
+ }
+ walls(b,.35,9.8,dt);
+ }
+ S.force=impulse/h;
+}
+function measure(){
+ if(id===0){
+ const {a,b}=S;
+ return [speed(a),speed(b),Math.hypot(a.m*a.vx+b.m*b.vx,a.m*a.vy+b.m*b.vy),kinetic(a)+kinetic(b)];
+ }
+ if(id===1)return fallValues();
+ if(id===4)return [nx*ny,S.max,S.before,S.after];
+ if(id===5)return S.stats;
+ if(id===6)return [S.a.x,S.b.x,S.depth,S.impulse];
+ if(id===2){
+ let avg=0,mx=0,r=0;
+ for(let p of S.ps){const v=speed(p);avg+=v;mx=Math.max(mx,v);r=Math.max(r,p.rho)}
+ return [S.ps.length,avg/S.ps.length,mx,r/rho0];
+ }
+ return [speed(S.ball),S.nodes[12].y-S.nodes[12].y0,100*S.stretch,S.force];
+}
+function sample(){
+ history.push([t,measure()]);while(history[0][0]<t-10)history.shift();
+}
+function tick(){
+ let h=steps();t+=h;clockStep++;
+ [rigidStep,fallStep,waterStep,netStep,gridStep,mpmStep,engineStep][id](h);
+ if(t-history.at(-1)[0]>=.025-1e-7||!running)sample();dirty=true;
+}
+function frame(now){
+ if(running){
+ lag+=Math.min(.08,Math.max(0,(now-last)/1000))*Number($('#speed').value);
+ last=now;
+ while(running&&lag+1e-10>=steps()){lag-=steps();tick()}
+ }
+ if(dirty){paint();dirty=false}
+ requestAnimationFrame(frame);
+}
+
+function surface(c,g){
+ const w=c.clientWidth,h=c.clientHeight,r=clamp(window.devicePixelRatio||1,2,3);
+ if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+ g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return {w,h};
+}
+function line(x,y,u,v,c,width=.022,dash=[]){
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=c;ctx.setLineDash(dash);ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([]);
+}
+function disk(x,y,r,c){
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();
+}
+function txt(s,x,y,c,size=.2,align='center',weight=500){
+ ctx.font=weight+' '+Math.max(size,10/unit)+'px '+(s==='A'||s==='B'?'"Chalkboard SE","Comic Sans MS",cursive':'"Chalkboard SE","Comic Sans MS","Segoe Print","Hannotate SC","HanziPen SC","Kaiti SC",STKaiti,KaiTi,cursive');ctx.fillStyle=c;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,x,y);
+}
+function arrow(x,y,u,v,c,w=.04,head=.16){
+ const a=Math.atan2(v-y,u-x);
+ line(x,y,u-.06*Math.cos(a),v-.06*Math.sin(a),c,w);
+ ctx.save();ctx.translate(u,v);ctx.rotate(a);
+ ctx.beginPath();ctx.moveTo(.025,0);ctx.lineTo(-head,-head*.56);ctx.lineTo(-head,head*.56);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.restore();
+}
+function axes(){
+ if(unit<42)return;
+ const x=.52,y=H-.47;
+ arrow(x,y,x+.55,y,'#999999',.019,.09);arrow(x,y,x,y-.55,'#999999',.019,.09);
+ txt('x',x+.69,y,'#8f8f8f',.165);txt('y',x,y-.7,'#8f8f8f',.165);disk(x,y,.031,'#999999');
+}
+function sphere(o){
+ const {x,y,r,c,name}=o,dark=c===blue||id===3;
+ ctx.save();ctx.translate(x,y);ctx.rotate(o.theta||0);
+ ctx.beginPath();
+ for(let i=0;i<=96;i++){
+ const a=i*tau/96,d=r*(1+.006*Math.sin(5*a)+.004*Math.sin(9*a));
+ ctx.lineTo(d*Math.cos(a),d*Math.sin(a));
+ }
+ ctx.closePath();ctx.fillStyle=dark?'#222':'white';ctx.fill();
+ ctx.strokeStyle='#121212';ctx.lineWidth=.036;ctx.stroke();ctx.clip();
+ ctx.rotate(-.68);
+ for(let i=-24;i<=24;i++){
+ const z=i*.05*r;
+ if(!dark&&z<.56*r)continue;
+ line(-r,z,r,z+.012*Math.sin(i*2),dark?'#ffffff17':'#393939',dark?.011:.015);
+ }
+ ctx.restore();
+ ctx.beginPath();ctx.arc(x+.01,y+.014,r*1.035,.45,2.89);ctx.lineWidth=.011;ctx.strokeStyle='#333';ctx.stroke();
+ if(name)txt(name,x,y+.01,dark?'white':'#111',r*.79,'center',600);
+}
+function tip(o){
+ const v=speed(o),d=o.r+.12+Math.min(v*(P.mode===1 ? .48 : .64),2.2);
+ return v>1e-4?[o.x+d*o.vx/v,o.y+d*o.vy/v]:[o.x,o.y];
+}
+function drawRigid(){
+ axes();
+ let {a,b,contact}=S;
+ if(P.trails)for(let o of [a,b]){
+ for(let i=0;i<o.path.length;i+=2){
+ ctx.globalAlpha=.07+.47*i/o.path.length;disk(...o.path[i],.034,o.c);
+ }ctx.globalAlpha=1;
+ }
+ if(contact&&t-contact.time<.42){
+ const {x,y,nx,ny}=contact;
+ line(x-ny*1.1,y+nx*1.1,x+ny*1.1,y-nx*1.1,'#777777',.022,[.08,.07]);
+ disk(x,y,.086,'#fff');disk(x,y,.052,'#363636');
+ }
+ for(let o of [a,b]){
+ const v=speed(o),x=o.x,y=o.y,sign=o===a?1:-1;
+ if(!t&&P.trails&&v>.01){
+ const nx=o.vx/v,ny=o.vy/v;
+ for(let i=0;i<12;i++){
+ const d=o.r+.16+i*.155;ctx.globalAlpha=.52*(1-i/12);disk(x-d*nx,y-d*ny,.038,o.c);
+ }ctx.globalAlpha=1;
+ }
+ if(P.vectors&&v>.01){
+ const [u,z]=tip(o),nx=o.vx/v,ny=o.vy/v;
+ arrow(x+(o.r+.085)*nx,y+(o.r+.085)*ny,u,z,o.c,.05,.19);
+ if(!running&&(!contact||t-contact.time>.42)){
+ const mx=clamp((u+x+(o.r+.09)*nx)/2,.85,W-.85),my=(z+y+(o.r+.09)*ny)/2;
+ const ty=clamp(my+(Math.abs(ny)>.7?0:sign*-Math.max(.31,13/unit)),.28,H-.28);
+ const tx=clamp(mx+(Math.abs(ny)>.7?.8:0),.8,W-.8);
+ if(Math.hypot(tx-(o===a?b:a).x,ty-(o===a?b:a).y)>1.25)
+ txt(v.toFixed(1)+' m/s',tx,ty,o===a?'#3b3b3b':'#4c4c4c',.215,'center',600);
+ }
+ }
+ }
+ for(let o of [a,b]){
+ sphere(o);
+ if(P.mode===1){
+ const angle=o.theta-Math.PI/2;
+ line(o.x+.42*Math.cos(angle),o.y+.42*Math.sin(angle),o.x+.63*Math.cos(angle),o.y+.63*Math.sin(angle),o===a?'#fff':'#111',.065);
+ if(t>0&&P.vectors){
+ const sign=o.w<-.005?'+':o.w>.005?'−':'';
+ const label='ω '+sign+Math.abs(o.w).toFixed(1)+' rad/s';
+ const side=o.x<(o===a?b:a).x?-1:1;
+ const dx=o.r+Math.max(.77,31/unit);
+ const lx=o.x+side*dx;
+ if(lx>.95&&lx<W-.95)txt(label,lx,o.y-.27,'#4c4c4c',.18,'center',550);
+ else txt(label,clamp(o.x,1.1,W-1.1),o.y+(o.y<2.8?1:-1)*.99,'#4c4c4c',.18,'center',550);
+ }
+ }
+ if(!t&&unit>=41)txt(o.m.toFixed(1)+' kg',o.x,o.y+(o.y>4.4?-1:1)*(o.r+.31),'#454545',.2,'center',550);
+ }
+}
+
+function drawWater(){
+ const p=S.ps[S.focus];let n=0;
+ for(let q of S.ps){
+ const near=P.near&&Math.hypot(q.x-p.x,q.y-p.y)<R;
+ if(near)n++;
+ const v=Math.min(1,speed(q)/6);
+ disk(q.x,q.y,.084,near?'#111':P.fast?'hsl(0 0% '+(66-62*v)+'%)':'#5a5a5a');
+ }
+ if(P.near){
+ ctx.beginPath();ctx.arc(p.x,p.y,R,0,2*Math.PI);ctx.strokeStyle='#8d8d8d';ctx.lineWidth=.028;ctx.stroke();
+ disk(p.x,p.y,.067,'#232323');
+ txt(tr('Neighbors ','邻居 ')+(n-1)+tr(' · Density ratio ',' 个 · 密度比 ')+(p.rho/rho0).toFixed(2),7.2,1.06,'#6b6b6b',.21);
+ }
+ if(P.fast){
+ let g=ctx.createLinearGradient(5,0,7,0);g.addColorStop(0,'#aaa');g.addColorStop(1,'#111');
+ line(5,.5,7,.5,g,.085);txt('0',4.83,.5,gray,.18,'right');txt('6+ m/s',7.17,.5,gray,.18,'left');
+ }
+ if(drag){disk(drag.x,drag.y,.6,'#68686822')}
+}
+function drawNet(){
+ const {nodes,edges,ball:b}=S;
+ line(1.2,2.54,10.8,2.54,'#bababa',.02,[.1,.09]);
+ for(let e of edges){
+ const {p,q}=e;
+ const stretched=P.stress&&e.strain>.04,c=stretched?'#121212':e.f===1?'#626262':'#aaa';
+ line(p.x,p.y,q.x,q.y,c,stretched?.055:e.f===1?.029:.017);
+ }
+ for(let x of [1.2,10.8]){
+ line(x,2.3,x,3.75,'#545454',.11);
+ for(let i=0;i<7;i++)line(x,2.36+i*.22,x+(x===1.2?-.18:.18),2.5+i*.22,gray,.024);
+ }
+ if(P.mesh)for(let p of nodes){disk(p.x,p.y,.056,p.fixed?'#323232':blue);disk(p.x,p.y,.022,'white')}
+ sphere(b);txt(P.m.toFixed(1)+' kg',b.x,b.y,'white',.21,'center',600);
+ if(P.stress)txt(tr('Bold lines · stretch > 4%','粗线 · 伸长超过 4%'),9,1.35,'#787878',.19);
+}
+function chart(values){
+ const {w,h}=surface(graph,gc),g=gc,left=45,right=w-9,top=10,bottom=h-21;
+ let a=Math.max(0,t-10),b=id===1?1:Math.max(t,10);
+ let hi=.1,lo=0;
+ for(let [,v] of [...history,[t,values]])for(let [,,j] of L.lines){hi=Math.max(hi,v[j]);lo=Math.min(lo,v[j])}
+ hi=Math.ceil(hi*11)/10;lo=Math.floor(lo*10)/10;
+ const xx=time=>left+(time-a)/(b-a)*(right-left),yy=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
+ g.font='13px "Chalkboard SE","Comic Sans MS","Segoe Print","Hannotate SC","HanziPen SC","Kaiti SC",STKaiti,KaiTi,cursive';g.fillStyle='#4e4e4e';g.lineWidth=1;g.textBaseline='middle';
+ for(let i=0;i<=2;i++){
+ const y=top+(bottom-top)*i/2,v=hi-(hi-lo)*i/2;
+ g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.strokeStyle='#56565644';g.stroke();g.textAlign='right';g.fillText(Math.abs(v)>999?(v/1000).toFixed(1)+'k':v.toFixed(Math.abs(v)>50?0:1),left-9,y);
+ }
+ for(let i=0;i<=5;i++){g.textAlign=i===5?'right':'center';g.fillText((a+i*(b-a)/5).toFixed(id===1||a>0?1:0)+' s',left+(right-left)*i/5,h-7)}
+ for(let [,c,j] of [...L.lines].reverse()){
+ g.beginPath();g.strokeStyle=c;g.lineWidth=2;g.lineJoin='round';g.setLineDash(c===teal?[2,4]:c===L.lines[0][1]?[]:[7,4]);
+ for(let [time,v] of history)g.lineTo(xx(time),yy(v[j]));
+ const x=xx(t),y=yy(values[j]);
+ g.lineTo(x,y);g.stroke();g.setLineDash([]);g.fillStyle=c;g.beginPath();g.arc(x,y,3.5,0,Math.PI*2);g.fill();
+ }
+}
+function paint(){
+ const compare=id===0&&!running&&S.contact&&t-S.contact.time<.045;
+ $('#comparison').hidden=!compare;
+ $('.hint').hidden=!!compare||t>0;
+ const {w}=surface(view,ctx);unit=w/W;ctx.scale(unit,unit);ctx.lineCap='round';ctx.lineJoin='round';
+ [drawRigid,drawFall,drawWater,drawNet,drawGrid,drawMPM,drawEngine][id]();
+ $('#time').textContent='t = '+(id===1?neat(t):t.toFixed(3))+' s';
+ const values=measure();
+ root.querySelectorAll('.reading > b').forEach((e,i)=>e.textContent=id===1?neat(values[i]):values[i].toFixed([2,4,5].includes(id)&&i===0?0:Math.abs(values[i])>=1000?0:(id===4&&i>=2||id===6&&i===2)?3:2));
+ chart(values);
+}
+function point(e){const b=view.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
+function pick(x,y){
+ const near=(a,b,r)=>Math.hypot(x-a,y-b)<r;
+ if(id===0){
+ for(let o of [S.a,S.b])if(near(o.x,o.y,o.r))return {kind:'move',o};
+ if(P.vectors)for(let o of [S.a,S.b]){
+ const [u,v]=tip(o),a=u-o.x,b=v-o.y;
+ const f=clamp(((x-o.x)*a+(y-o.y)*b)/(a*a+b*b||1),0,1);
+ if(near(o.x+f*a,o.y+f*b,.28))return {kind:'aim',o};
+ }
+ }else if(id===6&&(P.render||P.collision)){
+ for(const o of [S.a,S.b])if(near(o.x,o.y,o.r))return {kind:'debug',o};
+ }else if(id===4)return {kind:'ink',x,y,vx:0,vy:0,when:performance.now()};
+ else if(id===5){
+ let p,best=.35;
+ for(let q of S.ps){const d=Math.hypot(x-q.x,y-q.y);if(d<best){best=d;p=q}}
+ if(p)return {kind:'pull',p,x,y};
+ }else if(id===2)return {kind:'stir',x,y,vx:0,vy:0,when:performance.now()};
+ else if(id===3){
+ let b=S.ball;
+ if(near(b.x,b.y,b.r))return {kind:'net',o:b};
+ let best=.33,p;
+ for(let q of S.nodes){const d=Math.hypot(q.x-x,q.y-y);if(!q.fixed&&d<best){p=q;best=d}}
+ if(p)return {kind:'net',o:p};
+ }
+}
+view.onpointerdown=e=>{
+ if(e.button!==0||drag)return;
+ const [x,y]=point(e);drag=pick(x,y);if(!drag)return;
+ drag.pointer=e.pointerId;view.setPointerCapture(e.pointerId);view.style.cursor='grabbing';
+ if(id===0){S.contact=null;S.a.path=[];S.b.path=[];restartClock()}
+ if(id===6)run(false);
+ if((id===4||id===5)&&!running&&!S.finished)run(true);
+ if(id===2){
+ if(P.near){let best=Infinity;S.ps.forEach((p,i)=>{let d=Math.hypot(p.x-x,p.y-y);if(d<best){best=d;S.focus=i}})}
+ if(!running&&!P.near)run(true);
+ }
+ if(id===3){drag.o.vx=drag.o.vy=0}
+ dirty=true;
+};
+view.onpointermove=e=>{
+ let [x,y]=point(e);
+ if(!drag){view.style.cursor=pick(x,y)?'grab':'default';return}
+ if(e.pointerId!==drag.pointer)return;
+ const {kind,o}=drag;
+ if(kind==='move'){
+ const other=o===S.a?S.b:S.a;
+ x=clamp(x,o.r,W-o.r);y=clamp(y,o.r,H-o.r);
+ if(Math.hypot(x-other.x,y-other.y)>=o.r+other.r){o.x=x;o.y=y}
+ }else if(kind==='aim'){
+ let dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),v=clamp((d-o.r-.12)/(P.mode===1 ? .48 : .64),.1,5);
+ o.vx=v*dx/(d||1);o.vy=v*dy/(d||1);
+ }else if(kind==='debug'){
+ o.x=clamp(x,o.r,W-o.r);o.y=clamp(y,o.r,H-o.r);engineDetect(false);notice();
+ }else if(kind==='pull'){drag.x=x;drag.y=y;
+ }else if(kind==='stir'||kind==='ink'){
+ if(!running)run(true);
+ let now=performance.now(),dt=Math.max(.012,(now-drag.when)/1000);
+ drag.vx=clamp((x-drag.x)/dt,-10,10);drag.vy=clamp((y-drag.y)/dt,-10,10);
+ drag.x=x;drag.y=y;drag.when=now;
+ }else if(kind==='net'){
+ const isBall=o===S.ball;
+ o.x=clamp(x,isBall?o.r:o.x0-.45,isBall?W-o.r:o.x0+.45);
+ o.y=clamp(y,isBall?o.r:o.y0-1.1,isBall?H-o.r:Math.min(H-o.r,o.y0+1.7));
+ }
+ if(!t){history=[];sample()}
+ dirty=true;
+};
+view.onlostpointercapture=()=>{drag=null;view.style.cursor='default'};
+const guideZH=[
+{
+body:'<h3>先分清状态与形状</h3><p>把球看作二维刚性圆盘。每个圆盘有位置 x、速度 v、质量 m 和固定半径 r。一般平面刚体还有姿态角和角速度。默认两球表面光滑，冲量通过圆心，不改变自转。偏心场景可加入球间摩擦。所有场景的墙面都没有摩擦。</p><h3>沿法线求冲量</h3><p>圆心距小于半径之和时，取从 A 指向 B 的单位法线 n。相对法向速度 u 为负，表示两球还在靠近。先要求碰后 u′ = −e u，再对两球施加等大反向的冲量，解出冲量大小 J。</p><div class="eq">u = (v<sub>b</sub> − v<sub>a</sub>) · n<br>J = −(1 + e) u / (1/m<sub>a</sub> + 1/m<sub>b</sub>)<br>v′<sub>a</sub> = v<sub>a</sub> − J n / m<sub>a</sub><br>v′<sub>b</sub> = v<sub>b</sub> + J n / m<sub>b</sub></div><p>分离中的球只修正重叠，不再施加反弹冲量。没有摩擦时，切向速度不变。图中的速率没有正负号，方向看箭头。两球之间的冲量不改变总动量，重力和墙的冲量会改变它。拖动球或速度箭头会把当前画面设为新的计时起点。改变质量也会改变动量和能量，做守恒实验时请先设置质量，再开始播放。</p><h3>偏心碰撞为什么会产生自转？</h3><p>选偏心碰撞，先把球间摩擦系数 μ 设为 0。法向冲量通过圆心，力臂为零，白色标记不会转动。重置后设 μ = 0.25，接触点有相对滑动，摩擦产生切向冲量 J<sub>t</sub>，两个圆盘开始自转。角速度读数以逆时针为正，随速度矢量一起显示。</p><div class="eq">均匀圆盘的转动惯量 I = mr<sup>2</sup> / 2<br>摩擦上限 |J<sub>t</sub>| ≤ μJ<br>角动量变化 I Δω = r × J<sub>t</sub><br>动能 K = mv<sup>2</sup> / 2 + Iω<sup>2</sup> / 2</div><p>叉积中的 r 是从圆心指向接触点的向量。求解器先计算消除相对滑动所需的冲量，再将其大小限制到摩擦上限以内。摩擦会耗散能量，因此即使 e = 1，有滑动摩擦时总动能也可能减少。</p><h3>用默认值做一次预测</h3><p>先恢复默认，勾选“碰撞时暂停”，以 A 的初速度方向为正。两球质量均为 1 kg，初速度分别为 +2.5 和 −1.5 m/s。e = 1 时它们交换速度，系统动能仍为 4.25 J。重置后把 e 调成 0 再试。</p>',
+q:'e = 0 时，动能会全部消失吗？',a:'默认对心碰撞后，两球都以 +0.5 m/s 前进，合计动能还有 0.25 J。无摩擦的偏心碰撞还会保留切向相对运动。切换到自由落体则可观察球与地面碰撞，在忽略离散误差时，回弹高度约为原下落高度的 e<sup>2</sup> 倍。',
+ref:['碰撞与冲量的交互讲解','https://matthias-research.github.io/pages/tenMinutePhysics/index.html'],
+flow:['给两球施加重力（仅自由落体场景），用新速度推进位置。','检查四面墙，再比较圆心距和半径之和。','自由飞行时回推到相切时刻求法向冲量，其他情况按逆质量修正重叠。偏心场景还计算摩擦冲量，更新平移速度和角速度。','绘制位置和速度，记录动量、动能与接触事件。']
+},{
+body:'<p>取向下为正，忽略空气阻力，只算松手后的第一秒。小球一直加速，用每步末尾的速度代表整步，会把距离算得偏大。</p>',
+q:'把步长从 0.2 秒改成 0.1 秒，一秒后会怎样？',a:'默认重力下，步数从 5 步变成 10 步，算出的距离从 6 米变成 5.5 米，离精确值 5 米更近。播放倍速只影响观看速度。',
+ref:['自由落体演示','#fall-demo'],
+flow:['读取上一步的速度 v 和下落距离 y。','把 g Δt 加到速度上。','用新速度乘 Δt，累加到下落距离。','画出小球，比较精确距离 ½ g t<sup>2</sup>。一秒后暂停。']
+},{
+body:'<h3>水为什么会向两边铺开？</h3><p>将连续水体离散成等质量粒子。若只计算重力，它们只会坠向容器底部。引入邻域密度后，局部过度挤压会推动相邻粒子，水柱开始向空处扩散。</p><h3>用位置修正近似不可压缩性</h3><p>开启“观察邻域”，黑色圆内的邻居参与黑色粒子的密度估计。核半径 h 是初始间距的两倍。这里取核函数 W = max(0, 1 − r<sup>2</sup>/h<sup>2</sup>)<sup>3</sup>，常数并入参考密度。均匀方格中，一个内部粒子包含自身和八个邻居的贡献。</p><div class="eq">ρ<sub>0</sub> = 1 + 4(0.75)<sup>3</sup> + 4(0.5)<sup>3</sup> = 3.1875<br>C<sub>i</sub> = max(ρ<sub>i</sub> / ρ<sub>0</sub> − 1, 0)<br>λ<sub>i</sub> = −C<sub>i</sub> / (Σ<sub>k</sub> ‖∇<sub>k</sub> C<sub>i</sub>‖<sup>2</sup> + ε)<br>v′ = (x<sub>修正</sub> − x<sub>旧</sub>) / Δt</div><p>对过密粒子，沿密度下降方向修正位置，并给邻居相反的修正。每轮都重建邻域。最后做局部速度平滑，系数越大，相邻粒子的速度越趋于一致。拖动水体可以注入动量。</p><h3>模型边界</h3><p>这是教学用的 PBF 变体，只处理压缩，另加弱的近距离排斥。它没有求解完整的压力场，也没有标定真实黏度。容器采用位置截断，极端速度限制为 14 m/s。边界附近的密度可能偏低。</p>',
+q:'密度迭代次数和时间步数有什么区别？',a:'一次物理步内可以反复修正同一组预测位置，迭代本身不推进时钟。分别用 0 次和 4 次运行单侧溃坝，在相同时刻对照水体形状与最大密度比。',
+ref:['Macklin 与 Müller · Position Based Fluids','https://blog.mmacklin.com/project/pbf/'],
+flow:['按重力和拖动速度预测粒子位置。','用空间网格查找邻居，对核函数求和，得到局部密度。','反复修正过密区域，约束粒子留在容器内。','用修正后的位移重建速度，再对邻居速度做平滑。']
+},{
+body:'<h3>刚球和柔性网分别存什么？</h3><p>刚球用圆心、速度、半径和质量表示。柔性网由 4 × 25 个节点构成，左右两端固定。水平、竖直和对角弹簧连接相邻节点。每个自由节点的质量为 0.038 kg。</p><h3>网为什么能弹回去？</h3><p>取 n 从节点 i 指向节点 j，边长为 ℓ、原长为 ℓ<sub>0</sub>。弹簧力由伸长量决定，阻尼力抑制沿弹簧方向的相对运动。对角弹簧的系数乘以 0.65。</p><div class="eq">F<sub>i</sub> = [k(ℓ − ℓ<sub>0</sub>) + b(v<sub>j</sub> − v<sub>i</sub>)·n] n<br>F<sub>j</sub> = −F<sub>i</sub></div><p>发生接触时，按逆质量分配球和节点的位置修正，并消除相互靠近的法向速度。双向模式把相反的冲量施加到刚球。单向模式把球当作运动已知的障碍，网受力，球不受网的反作用。</p><h3>怎样看数据？</h3><p>虚线是顶排初始位置。中心下沉量取顶排中点向下的位移。接触力读数是一个物理步内球收到的各法向冲量大小之和除以步长。固定支座和重力都会提供外力。单向模式有意忽略反馈，不能用来检验动量守恒。</p><p>为适应较硬的弹簧，每个物理步再分 6 个子步。这里只检测球与节点的接触，没有连续表面、自碰撞或材料破坏。极端拖拽可能让球穿过网。</p>',
+q:'为什么单向模式下，网被压弯，球却能继续下落？',a:'单向模式省略了网对球的冲量。切换回双向模式，比较网的下沉量和球的回弹。提高刚度通常减小伸长，提高阻尼则会让振动更快衰减。',
+ref:['Müller 等 · Position Based Dynamics（约束背景）','https://matthias-research.github.io/pages/publications/posBasedDyn.pdf'],
+flow:['计算每条弹簧的伸长和相对速度，把弹力、阻尼力累加到节点。','用半隐式欧拉法推进节点与刚球，保持两端固定。','检测球与网格节点接触。双向时把冲量传回球，单向时只更新节点。','完成 6 个子步，汇总球受到的接触冲量，显示网格变形。']
+},{
+body:'<h3>网格不动，颜色怎么流动？</h3><p>这里用 90 × 42 个固定单元。染料浓度放在格心，水平和竖直速度分别放在两种面心。每次更新时，从目标位置沿旧速度回溯，用周围四个采样点插值。</p><h3>为什么还要解压力？</h3><p>平流后的速度场可能局部流入、流出不平衡。这里用逐格压力松弛修正面速度，封闭边界的法向速度保持为零。读数是全网格散度的均方根。每个物理步先平流速度，做压力投影，再用新速度平流染料。</p><p>试试迎面对流场景，比较 0 次和 24 次迭代。染料是被动标量，颜色淡化包含插值耗散和指定的指数衰减。该模型是充满整个容器的二维无黏流体，不追踪自由液面。</p>',
+q:'欧拉网格法与欧拉时间积分是同一个概念吗？',a:'欧拉网格描述在固定空间位置存哪些量。欧拉时间积分描述如何从当前时刻推进到下一时刻。选择空间描述后，仍可选择不同的时间积分器。',
+ref:['Bridson 与 Müller-Fischer · Fluid Simulation','https://www.cs.ubc.ca/~rbridson/fluidsimulation/fluids_notes.pdf'],
+flow:['读取面速度和格心染料。','反向追踪，插值得到预测速度，加入拖动速度。','迭代修正速度的散度，保持壁面法向速度为零。','用修正速度平流染料，记录投影前后的散度。']
+},{
+body:'<h3>一块橡胶如何记住自己的形状？</h3><p>400 个物质点携带位置、速度、形变梯度和局部速度梯度。每步把点上的量分给附近 3 × 3 个网格节点，利用材料应力和重力更新网格，再把速度与速度梯度传回物质点。</p><h3>课堂演示</h3><p>先用默认参数播放，再把杨氏模量调到 25000 Pa 并重置。用 0.25× 慢放，比较触地时的压缩峰值。切到物质点视图看材料如何随粒子移动，网格速度视图则显示上一步参与传递的节点及其速度。</p><h3>适用范围</h3><p>求解器是简化的二维 MLS-MPM，使用固定共旋弹性、二次 B 样条、泊松比 0.25、初始密度 100 kg/m<sup>3</sup> 和单位厚度。方块上的线只用来显示形变。忽略断裂、塑性、摩擦和自接触，地面为网格单侧速度约束，另有位置限位。局部过度压缩时暂停。</p>',
+q:'网格清空后，形变会丢吗？',a:'不会。物质点携带 F 和速度等历史量。网格只在一个时间步内暂存节点质量、动量和速度。面积比等于 1 也可能发生剪切，所以还要看网格线的形状。',
+ref:['Hu 等 · MLS-MPM','https://github.com/yuanming-hu/taichi_mpm/blob/master/mls-mpm88.cpp'],
+flow:['清空网格。每个点根据形变梯度算应力。','P2G 把质量、仿射动量和应力冲量分配给邻近节点。','除以节点质量求速度，施加重力、阻尼和地面约束。','G2P 回传速度和局部速度梯度，更新位置及形变梯度。']
+},{
+body:'<h3>把更新状态和画出状态分开</h3><p>先试仅渲染，点击“开始”。时钟在走，球的位置保持不变。再试仅物理，观察坐标曲线交叉。仅碰撞时拖动虚线圈，使两圈重叠，读出穿透深度。最后选全部，勾选接触暂停，比较碰撞前后的速度方向。</p><h3>完整引擎还需要哪些环节？</h3><p>① 场景保存几何、材质、质量、位置和速度。② 输入与时钟决定外力和时间步。③ 动力学计算力、加速度和预测状态。④ 碰撞粗筛候选对，再精确求接触点、法线和深度。⑤ 求解器施加冲量、摩擦与关节约束。⑥ 状态写回，输出事件和观测数据。⑦ 渲染器读取状态画图，可以与物理引擎独立运行。</p><h3>本页的约定</h3><p>只有两个圆盘，直接检测这一对即可。省略外力和摩擦。物理更新关闭时可以移动物体做重叠查询，不自动分离。渲染关闭后，虚线、文字与曲线是独立的调试界面。关闭碰撞会同时关闭边界检查，球飞出后暂停。</p>',
+q:'把渲染帧率提高一倍，物理过程会快一倍吗？',a:'这里不会。仿真使用固定时间步和时间累加器，每次刷新只绘制最近的状态。卡顿时会限制补算的时间。',
+ref:['Glenn Fiedler · Fix Your Timestep!','https://gafferongames.com/post/fix_your_timestep/'],
+flow:['读取开关、几何、位置和速度，接收鼠标输入。','若打开物理更新，则按速度推进位置。','若打开碰撞则检查接触。只有同时打开物理更新，才会修正位置和速度。','按渲染开关决定是否画球。独立的诊断界面读取状态和碰撞事件。']
+}];
+const guideEN=[
+{
+body:'<p>The disks have uniform density. All walls are smooth. The glancing setup adds Coulomb friction between disks. During free flight the solver can rewind an overlapping pair to the instant of contact. Dragging resets the time origin. Set both masses before checking conservation.</p>',
+q:'Does e = 0 remove all kinetic energy?',a:'With the default head-on launch, both disks leave at 0.5 m/s in the same direction. They still carry 0.25 J. In a glancing impact without friction, tangential motion also survives.',
+ref:['Ten Minute Physics · Collision response','https://matthias-research.github.io/pages/tenMinutePhysics/index.html'],
+flow:['Apply gravity in the drop setup and advance the two positions.','Check the four walls and compare the center distance with the sum of radii.','Resolve contact with a normal impulse. In a glancing collision, friction can also change spin.','Record speeds, momentum and kinetic energy. Draw the updated disks.']
+},{
+body:'<p>Take downward as positive and ignore drag for one second. Speed increases throughout each step. Using the final speed for the whole step overestimates the distance.</p>',
+q:'What changes if we halve the step from 0.2 s to 0.1 s?',a:'At the default gravity we take ten steps instead of five. The distance drops from 6 m to 5.5 m, closer to the exact 5 m. Playback speed only changes how fast we watch.',
+ref:['Falling ball demo','#fall-demo'],
+flow:['Read the previous speed v and distance y.','Add g Δt to the speed.','Multiply the new speed by Δt and add it to the distance.','Draw the ball and compare with ½ g t<sup>2</sup>. Stop at one second.']
+},{
+body:'<p>The solver uses equal masses, a compact kernel and a compression-only density constraint. A weak repulsion limits clustering. Container walls clamp positions and a 14 m/s speed limit bounds extreme input. The smoothing coefficient is a numerical control, not a calibrated viscosity.</p>',
+q:'How does an iteration differ from a time step?',a:'Each iteration corrects the same predicted state. The clock advances only once per time step. Try a dam break with zero iterations, then four, and compare the peak density at the same time.',
+ref:['Macklin and Müller · Position Based Fluids','https://blog.mmacklin.com/project/pbf/'],
+flow:['Predict positions under gravity and stirring.','Use a spatial grid to find neighbors and estimate density.','Iteratively correct crowded regions and enforce the container boundaries.','Reconstruct velocities from corrected displacements, then smooth neighboring velocities.']
+},{
+body:'<p>A 4 × 25 net has fixed ends and 0.038 kg free nodes. Diagonal springs use 65% of the axial coefficients. Contact force is the sum of normal impulse magnitudes received by the ball divided by the step duration. This model checks individual nodes, so hard dragging can pull the ball through the net.</p>',
+q:'Why does the ball fall through a net that visibly bends?',a:'One-way coupling omits the return impulse. Switch to two-way coupling and compare the rebound. Supports and gravity also exert external forces on this system.',
+ref:['Müller et al. · Position Based Dynamics','https://matthias-research.github.io/pages/publications/posBasedDyn.pdf'],
+flow:['Sum elastic and damping forces along each edge.','Advance free nodes and the ball with semi-implicit Euler.','Detect ball–node contact. Apply the return impulse in two-way mode.','Repeat for six substeps, then report contact force and center sag.']
+},{
+body:'<p>On this 90 × 42 staggered grid, dye sits at cell centers and velocity components sit on cell faces. Backtracking uses bilinear interpolation. The solver relaxes the pressure correction directly on the faces. Dye fades through interpolation and the selected decay rate. The fluid fills the entire domain.</p>',
+q:'Are an Eulerian grid and Euler integration the same idea?',a:'An Eulerian grid specifies where to store a field. An Euler integrator specifies how to advance a state in time. The two choices are independent.',
+ref:['Bridson and Müller-Fischer · Fluid Simulation','https://www.cs.ubc.ca/~rbridson/fluidsimulation/fluids_notes.pdf'],
+flow:['Read the face velocities and cell-centered dye.','Backtrace through the velocity field and add any stirring input.','Iteratively reduce divergence with zero normal velocity at the walls.','Transport dye with the corrected velocity and record RMS divergence before and after projection.']
+},{
+body:'<p>This 2D MLS-MPM example uses 400 material points, a fixed-corotated elastic law, quadratic B-splines, unit thickness, density 100 kg/m<sup>3</sup> and Poisson ratio 0.25. The drawn mesh helps track distortion. Grid nodes enforce one-sided contact with the floor. There is no plasticity, fracture or self-contact. Extreme compression pauses the solver.</p>',
+q:'If we clear the grid every step, does the material forget its shape?',a:'The particles retain F and their other state variables. Grid mass and momentum are temporary. Even when J = 1, shear can distort the square. Look at the mesh lines too.',
+ref:['Hu et al. · MLS-MPM','https://github.com/yuanming-hu/taichi_mpm/blob/master/mls-mpm88.cpp'],
+flow:['Clear the grid and compute elastic stress from the deformation gradient.','Transfer mass, affine momentum and stress impulses to the nearest 3 × 3 grid nodes.','Divide momentum by mass. Apply gravity, damping, drag and boundary conditions.','Transfer velocity and its local gradient back to particles. Update position and deformation.']
+},{
+body:'<p>A scene stores geometry, mass, materials and motion. A clock schedules integration. Larger engines usually filter possible collision pairs before computing contact geometry. Solvers handle contacts, friction and joints. Finally, the engine writes back state and emits events. A separate renderer can display that state. These two disks need just one pair test.</p>',
+q:'Does doubling the frame rate make the simulation run twice as fast?',a:'Here the solver takes fixed time steps. A faster display can show more intermediate states without advancing physical time any faster.',
+ref:['Glenn Fiedler · Fix Your Timestep!','https://gafferongames.com/post/fix_your_timestep/'],
+flow:['Read the switches, disk geometry, positions, velocities and pointer input.','When physics is on, advance positions.','Detect contacts if enabled. Resolve overlap and velocity only when physics is also on.','Draw the scene if rendering is enabled. The diagnostics read state independently.']
+}];
+
+const frac=(a,b)=>'<span class="fraction"><span>'+a+'</span><span>'+b+'</span></span>';
+const pen=s=>'<div class="ink'+(s.includes('fraction')?' tall':'')+'">'+s+'</div>';
+const note=s=>'<div class="marginNote">'+s+'</div>';
+const para=s=>'<p>'+s+'</p>';
+// A drawing shares the symbols and current parameter values of its derivation.
+let separation=3;
+function diagram(kind){
+ const ink='#202020',gray='#777',light='#e5e5e5';
+ let art='',height=166,caption='';
+ const add=s=>{art+=s};
+ const path=(d,color=ink,w=1.8,dash='',fill='none')=>add('<path d="'+d+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" fill="'+fill+'"/>');
+ const ln=(x,y,X,Y,c,w,d)=>path('M'+x+' '+y+' L'+X+' '+Y,c,w,d);
+ const dot=(x,y,r=4,c=ink,edge=ink,dash='')=>add('<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+edge+'" stroke-width="1.9" stroke-dasharray="'+dash+'"/>');
+ const text=(x,y,s,size=17,c=ink,anchor='middle')=>add('<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'" text-anchor="'+anchor+'">'+s+'</text>');
+ const idx=(x,i)=>x+'<tspan dy=".26em" font-size="74%">'+i+'</tspan>';
+ const arrow=(x,y,X,Y,c=ink,w=2,d='')=>{
+  ln(x,y,X,Y,c,w,d);
+  const a=Math.atan2(Y-y,X-x),l=Math.min(9,Math.hypot(Y-y,X-x)*.35);
+  for(const f of [-.47,.47])ln(X,Y,X-l*Math.cos(a+f),Y-l*Math.sin(a+f),c,w);
+ };
+ const dim=(x,X,y,label,side=-1)=>{
+  ln(x,y,X,y);for(const a of [x,X])ln(a,y-5,a,y+5);
+  text((x+X)/2,y+(side<0?-8:21),label);
+ };
+ const square=(x,y,w,h=w,fill='white',c=ink)=>path('M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z',c,1.6,'',fill);
+ const grid=(x,y,h,n=2)=>{for(let i=0;i<=n;i++){ln(x,y+i*h,x+n*h,y+i*h,'#999',1.2);ln(x+i*h,y,x+i*h,y+n*h,'#999',1.2)}};
+ if(kind==='overlap'){
+  height=240;
+  const d=separation,a=126,b=a+34*d,r=68,y=111,mid=(a+b)/2,delta=neat(Math.max(0,4-d));
+  const state=d<4?tr('Overlap','重叠'):d===4?tr('Touching','相切'):tr('Separated','分离');
+  for(const x of [a,b]){dot(x,y,r,'white');ln(x,y,x,28,gray,1.2,'4 4')}
+  if(d<4){
+   const z=Math.sqrt(r*r-(b-a)**2/4);
+   path('M'+mid+' '+(y-z)+'a68 68 0 0 1 0 '+(2*z)+'a68 68 0 0 1 0 '+(-2*z)+'Z',ink,1.7,'','#bdbdbd');
+  }
+  dim(a,b,27,'d = '+neat(d));
+  ln(a,y,b,y,gray,1.3,'4 4');
+  for(const [x,s,k] of [[a,-1,'a'],[b,1,'b']]){
+   dot(x,y,3);text(x+23*s,y+33,idx('x',k)+' = '+(s<0?0:neat(d)),15);text(x+42*s,y+10,k.toUpperCase(),19);
+   arrow(x,y,x+30*s,y-61);text(x+41*s,y-13,idx('r',k)+' = 2',14);
+  }
+  if(d<4){
+   for(const x of [b-r,a+r])ln(x,y,x,203,gray,1.15,'4 4');
+   dim(b-r,a+r,202,'δ = '+delta,1);
+  }else text(mid,218,'δ = 0',19);
+  text(428,222,state,17,ink,'end');
+  caption=tr('Move B or slide below. The shaded width along the center line is δ.','拖动 B 或下方滑块。沿圆心连线量，灰色部分的宽度就是 δ。');
+ }else if(kind==='motion'){
+  ln(51,100,406,100,gray,1.4,'5 4');
+  dot(80,81,19,'white');dot(80,81,3);dot(352,81,19,'white',gray,'5 4');
+  arrow(107,81,316,81);text(214,68,'v = 2 m/s');text(80,42,'0 s');text(352,42,'1 s');
+  text(80,125,'2.8 m');text(352,125,'4.8 m');dim(80,352,139,'v × h = 2 m',1);
+  caption=tr('One second later the center is two meters farther right.','一秒之后，圆心向右移动了两米。');
+ }else if(kind==='pixels'){
+  for(const x of [60,288]){square(x,29,114,100);dot(x+76,65,9,light);ln(x,65,x+76,65,gray,1,'4 3');ln(x+76,65,x+76,x===60?129:29,gray,1,'4 3')}
+  arrow(60,129,60,14);arrow(60,129,192,129);arrow(288,29,288,144);arrow(288,29,420,29);
+  text(44,34,'y');text(190,149,'x');text(273,144,'Y');text(425,21,'X');
+  text(124,155,tr('World','世界坐标'));text(354,155,tr('Screen','屏幕坐标'));arrow(207,80,253,80);
+  caption=tr('The same center is measured up from the floor or down from the top edge.','同一个圆心，左图从底边往上量，右图从顶边往下量。');
+ }else if(kind==='elapsed'){
+  height=110;
+  dim(46,406,32,'A = 36 ms');
+  [46,206,366].forEach((x,i)=>{square(x,48,i===2?40:160,33,i===2?'white':light);text(i===2?386:x+80,71,i===2?'4':'16 ms')});
+  caption=tr('Two complete steps of 16 ms leave 4 ms for the next frame.','36 毫秒里装得下两个 16 毫秒的物理步，剩下 4 毫秒留给下一帧。');
+ }else if(kind==='impulse'||kind==='approach'){
+  const jl=kind==='impulse';
+  for(const x of [172,282]){dot(x,84,55,'white');dot(x,84,3);text(x,112,x===172?'A':'B')}
+  ln(227,15,227,151,gray,1.4,'4 4');
+  if(jl){arrow(172,84,56,84);arrow(282,84,398,84);text(83,70,'−J n');text(373,70,'+J n')}
+  else{arrow(172,84,214,84);arrow(282,84,240,84);text(186,68,idx('v','a'));text(266,68,idx('v','b'))}
+  arrow(144,151,310,151,gray);text(329,155,'n');
+  caption=jl?tr('The contact pushes A left and B right with equal impulses.','碰撞让 A 向左、B 向右各得到一个大小相等的冲量。'):tr('The balls approach along the center line. B’s velocity minus A’s is negative along n.','两球正在靠近。沿 n 向右为正，B 的速度减去 A 的速度是负数。');
+ }else if(kind==='bounce'){
+  for(const [y,sign] of [[45,1],[122,-1]]){
+   text(61,y+5,sign>0?tr('Before','碰前'):tr('After','碰后'));
+   for(const side of [-1,1]){
+    const x=269+side*68;dot(x,y,24,'white');text(x,y+5,side<0?'A':'B');
+    arrow(x-30*side*sign,y,x-57*side*sign,y);
+   }
+  }
+  caption=tr('Equal masses, e = 1. In a head-on elastic collision the velocities swap.','等质量、正面弹性碰撞，e = 1。两球交换速度。');
+ }else if(kind==='spin'){
+  dot(210,87,62,'white');dot(210,87);arrow(210,87,272,87);text(240,77,'r');dot(272,87,3);arrow(272,87,272,17);
+  text(291,40,idx('J','t'));path('M196 58Q166 77 184 106l-10 -5m10 5 1-12');text(133,54,'ω');
+  caption=tr('A tangential impulse at the rim also turns the disk.','切向冲量作用在圆盘边缘，圆盘就会转动。');
+ }else if(kind==='fall'){
+  const n=Math.round(1/steps());
+  arrow(40,75,426,75);for(let i=0;i<=n;i++)dot(44+i*350/n,75,3);
+  dim(44,44+350/n,45,'Δt');text(44,103,'0 s');text(394,103,'1 s');
+  text(220,136,n+' × '+steps()+' s = 1 s',20);
+  caption=tr('Each gap is one physics step.','每相邻两个点之间就是一个时间步。');
+ }else if(kind==='twoSteps'){
+  const dist=P.g*steps()**2;
+  for(const [i,y] of [20,57,131].entries()){
+   dot(196,y,9,i===2?ink:'white');text(151,y+5,neat(i*steps())+' s',16,ink,'end');
+   text(240,y+5,'y = '+neat([0,1,3][i]*dist)+' m',16,ink,'start');
+  }
+  arrow(196,32,196,46);arrow(196,69,196,119);
+  caption=tr('Equal time intervals, unequal distances. Down is positive.','向下为正。用时相同，第二步走的距离是第一步的两倍。');
+ }else if(kind==='area'){
+  height=215;
+  const n=Math.round(1/steps());
+  for(let i=1;i<=n;i++)square(75+(i-1)*300/n,174-i*132/n,300/n,i*132/n,light,gray);
+  path('M75 174 L375 42 V174 Z','none',0,'','#fff');
+  arrow(75,174,75,15);arrow(75,174,421,174);ln(75,174,375,42,ink,2.7);
+  text(38,26,'v (m/s)',15);text(57,49,P.g);text(62,193,'0');text(375,195,'1 s');text(432,180,'t');
+  text(264,152,tr('Exact distance','精确距离'),16);
+  caption=tr('The white triangle gives the exact distance. Gray tips show the extra distance.','白色三角形的面积是精确距离。灰色小三角形是多算的距离。');
+ }else if(kind==='neighbors'){
+  height=194;
+  dot(140,97,86,'white',gray,'5 4');
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+   const r=Math.hypot(i,j);
+   dot(140+43*i,97+43*j,r===0?7:5,r===0?ink:r<2?r===1?'#555':'#aaa':'white',r<2?ink:'#aaa')
+  }
+  text(128,88,'i');text(194,87,'j');arrow(140,97,173,18);text(185,47,'h');
+  text(332,53,tr('Center × 1','中心 × 1'));text(332,98,tr('Near × 4','上下左右 × 4'));text(332,143,tr('Diagonal × 4','对角 × 4'));
+  caption=tr('Only particles inside radius h contribute. Closer neighbors have more weight.','只有半径 h 内的粒子有贡献。颜色越深，权重越大。');
+ }else if(kind==='correct'){
+  dot(224,85,7);
+  for(let i=0;i<6;i++){
+   const a=i*Math.PI/3,c=Math.cos(a),s=Math.sin(a);
+   dot(224+31*c,85+31*s,6,light);arrow(224+39*c,85+39*s,224+69*c,85+69*s);dot(224+79*c,85+79*s,6,'white',gray,'3 2');
+  }
+  text(335,74,idx('Δx','k'));
+  caption=tr('In a crowded patch, move each neighbor a little toward its dashed position.','中心附近太挤时，让邻居沿箭头向虚线位置挪一点。');
+ }else if(kind==='backtrace'){
+  grid(91,14,46,3);grid(229,14,46,3);
+  dot(275,106,6);dot(162,78,5,'white');arrow(269,104,168,79,ink,2.3,'6 4');arrow(163,64,273,91);
+  ln(156,78,78,101,gray,1.2);text(45,108,tr('Origin','出发点'),16);text(294,130,'x');text(214,42,'u Δt');
+  for(const x of [137,183])for(const y of [60,106])dot(x,y,3,gray,gray);
+  caption=tr('Trace backward from x along the dashed arrow. Interpolate the dye at the four surrounding samples.','从 x 沿虚线倒推到出发点，再用周围四个采样点估算那里的染料浓度。');
+ }else if(kind==='flux'){
+  for(const x of [118,338]){
+   square(x-37,46,74,74,light);arrow(x-96,83,x-40,83);arrow(x+40,83,x+(x===118?68:96),83);
+   text(x-69,69,'2');text(x+60,69,x===118?'1':'2');text(x,89,x===118?'2 ≠ 1':'2 = 2');text(x,147,x===118?tr('Before','修正前'):tr('After','修正后'));
+  }
+  caption=tr('With no flow through the top or bottom, equal inflow and outflow give zero divergence.','上下两面没有流量时，左边流入多少，右边就要流出多少，散度才为零。');
+ }else if(kind==='spring'){
+  for(const [y,w] of [[44,174],[111,290]]){
+   let d='M69 '+y;
+   for(let i=1;i<20;i++)d+='L'+(69+i*w/20)+' '+(y+(i%2?-10:10));
+   path(d+'L'+(69+w)+' '+y);dot(69,y,6);dot(69+w,y,6);
+   text(69+w+23,y+6,w===174?idx('ℓ','0'):'ℓ');
+  }
+  ln(243,52,243,92,gray,1,'3 4');dim(243,359,84,'Δℓ');arrow(69,138,135,138);arrow(359,138,293,138);text(51,119,'i');text(380,140,'j');
+  caption=tr('Stretch a spring beyond its rest length and it pulls its ends together.','上面是原长，下面是拉长后的弹簧。伸得越长，两端往回拉的力越大。');
+ }else if(kind==='couple'){
+  for(const [i,x] of [122,336].entries()){
+   path('M'+(x-90)+' 68q90 48 180 0');dot(x,60,31,'white');dot(x,92,5);arrow(x,97,x,133);if(i)arrow(x,81,x,17);
+   text(x+21,124,'J');if(i)text(x+23,24,'−J');
+   text(x,157,i?tr('Two-way','双向'):tr('One-way','单向'));
+  }
+  caption=tr('Both balls push the net down. Only the ball on the right feels the upward impulse.','两边的球都把网压下去。只有右边的球同时受到向上的冲量。');
+ }else if(kind==='p2g'||kind==='g2p'||kind==='local'){
+  const inward=kind==='g2p',local=kind==='local';
+  grid(151,19,63);
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+   const x=151+i*63,y=19+j*63;
+   dot(x,y,3);if(local&&!(i===2&&j===0))continue;
+   const u=x-233,v=y-68,r=Math.hypot(u,v),start=[233+u*10/r,68+v*10/r],end=[x-u*6/r,y-v*6/r];
+   if(inward)arrow(...end,...start,gray,1.5);else arrow(...start,...end,ink,local?2.4:1.6);
+  }
+  dot(233,68,6);text(252,62,'p');text(298,15,'i',15);
+  text(85,86,local?idx('d','ip'):inward?'G2P':'P2G',21);
+  if(local){arrow(233,68,288,98);arrow(277,19,351,39);text(304,111,idx('v','p'));text(367,49,idx('v','i'))}
+  caption=local?tr('The offset from p to i tells us where to estimate velocity.','从 p 到 i 的箭头是相对位置。离开 p 一段距离后，速度也可能不同。'):inward?tr('Interpolate grid velocities back to the particle to update motion and shape.','沿箭头把网格速度插值回物质点，更新运动和形变。'):tr('The particle shares mass among nine nearby nodes. The weights add to one.','物质点把质量分给周围九个节点，所有权重之和是 1。');
+ }else if(kind==='strain'){
+  square(38,45,76);path('M222 30l53.74 53.74 -53.74 53.74 -53.74 -53.74Z');path('M315 57h112v52H315Z',ink,2,'',light);
+  arrow(311,83,339,83);arrow(431,83,403,83);
+  text(76,154,tr('Rest','原状'));text(222,161,tr('Rotation','只转动'));text(371,154,tr('Stretch','拉伸'));
+  caption=tr('Rotation alone stores no elastic energy. Stretch creates restoring forces.','只转动不改变形状。拉伸会产生使材料恢复原状的力。');
+ }
+ const svg='<svg viewBox="0 0 450 '+height+'" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">'+art+'</svg>';
+ if(kind==='overlap'){
+  const delta=neat(Math.max(0,4-separation));
+  return '<figure class="drawing geometry">'+svg+'<figcaption>'+caption+'</figcaption><label>d<input type="range" min="2" max="6" step=".1" value="'+separation+'" aria-label="'+tr('Center distance','圆心距')+'"><output>'+neat(separation)+'</output></label><div class="substitution">d = |'+neat(separation)+' − 0| = '+neat(separation)+'<br>δ = max(0, 2 + 2 − '+neat(separation)+') = '+delta+'</div></figure>';
+ }
+ return '<figure class="drawing '+kind+'">'+svg+'<figcaption>'+caption+'</figcaption></figure>';
+}
+function bindGeometry(){
+ const fig=root.querySelector('.geometry');if(!fig)return;
+ const slider=fig.querySelector('input'),svg=fig.querySelector('svg');
+ const update=d=>{
+  separation=clamp(Math.round(d*10)/10,2,6);
+  const tmp=document.createElement('div');tmp.innerHTML=diagram('overlap');
+  svg.innerHTML=tmp.querySelector('svg').innerHTML;
+  slider.value=separation;slider.style.setProperty('--pos',(separation-2)*25+'%');
+  fig.querySelector('output').value=neat(separation);
+  fig.querySelector('.substitution').innerHTML=tmp.querySelector('.substitution').innerHTML;
+ };
+ slider.oninput=()=>update(+slider.value);
+ slider.style.setProperty('--pos',(separation-2)*25+'%');
+ let offset=0;
+ const local=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ svg.onpointerdown=e=>{
+  const p=local(e);if(Math.hypot(p.x-126-34*separation,p.y-111)>68)return;
+  offset=p.x-126-34*separation;svg.setPointerCapture(e.pointerId);
+ };
+ svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))update((local(e).x-126-offset)/34)};
+}
+function fallLetter(){
+ const h=steps(),g=P.g,v=neat(g*h),y=neat(g*h*h),y2=neat(3*g*h*h),v2=neat(2*g*h);
+ const n=Math.round(1/h),dist=neat(.5*g*(1+h));
+ return [
+ [tr('What changes in one step?','一步里，什么变了？'),
+ para(tr('Let go of a ball. Measure distance y downward from your hand. At release, both y and the speed v are zero.','松开手，让球往下落。从松手的地方往下量，记作 y。刚松手时，下落距离 y 和速度 v 都是零。'))+
+ para(tr('Split one second into '+n+' equal steps. Each step lasts Δt = '+h+' s. Gravity adds '+g+' m/s of speed per second.','把一秒分成 '+n+' 小步，每步 Δt = '+h+' 秒。这里取重力加速度 g = '+g+' m/s<sup>2</sup>，也就是每秒速度增加 '+g+' m/s。'))+
+ diagram('fall')+pen(tr('Speed gained','速度增量')+' = g × Δt = '+g+' × '+h+' = '+v+' m/s')+
+ para(tr('Add this to the old speed. Estimate how far the ball moves by using its new speed for the entire step. A prime marks the updated value.','先把这点增量加到原来的速度上，再用新速度估算这一步走了多远。带撇的字母表示更新后的值。'))+
+ pen('v′ = v + g Δt')+pen('y′ ≈ y + v′ Δt')+note(tr('Repeating these two updates is time integration. Using the new speed here is called semi-implicit Euler.','把这两步反复做下去，就是时间积分。这里用新速度更新位置，叫半隐式欧拉法。'))],
+ [tr('Try the first two steps','一起算前两步'),
+ diagram('twoSteps')+para(tr('First step. Start from rest.','第一步，从静止开始。'))+
+ pen('v = 0 + '+g+' × '+h+' = '+v+' m/s')+pen('y = 0 + '+v+' × '+h+' = '+y+' m')+
+ para(tr('Second step. Start with the two results above.','第二步，接着用上一步的速度和距离。'))+
+ pen('v = '+v+' + '+g+' × '+h+' = '+v2+' m/s')+pen('y = '+y+' + '+v2+' × '+h+' = '+y2+' m')+
+ note(tr('Press Step twice below. The second gap is larger because the ball is moving faster.','在下方连点两次「单步」。两步用时一样，第二步走得更远，因为速度变大了。'))],
+ [tr('Why do smaller steps help?','步子小一点，为什么更准？'),
+ para(tr('Speed rises evenly from 0 to '+g+' m/s in one second. The average speed is halfway between them.','一秒内，速度从 0 均匀增加到 '+g+' m/s。平均速度正好是起点和终点速度的平均值。'))+
+ diagram('area')+pen(tr('Exact distance','精确距离')+' = (0 + '+g+') ÷ 2 × 1 = '+neat(g/2)+' m')+
+ para(tr('Using the final speed for each whole step gives '+dist+' m after '+n+' steps. Each rectangle sticks out above the line. Shorter steps reduce the extra area.','如果每步都用末尾的速度来算，'+n+' 步共走了 '+dist+' 米。看图中每个长方形高出斜线的部分，那就是多算的距离。步长越小，多出来的总面积就越小。'))+
+ note(tr('Explicit Euler uses the starting speed instead. Its first step covers zero distance because the ball starts at rest.','如果改用每步开始时的速度，就是显式欧拉法。第一步的起始速度为零，所以这一步算出的位移也是零。'))]
+ ];
+}
+function pagesForLesson(){
+ if(id===1)return fallLetter();
+ if(id===6)return [
+ ['Can an invisible disk still move?',para('Before drawing anything, write down four things about each disk. Where is it? How fast is it moving, and in which direction? What are its mass and radius?')+diagram('motion')+pen('S<sub>n</sub> = { x<sub>n</sub>, v<sub>n</sub>, m, r }')+para('With no net force, velocity stays constant. In h seconds the disk moves by h times its velocity.')+pen('x<sub>n+1</sub> = x<sub>n</sub> + h v<sub>n</sub>')+note('Select Physics and press Start. Disk A starts at 2.8 m and moves right at 2 m/s. After one second, its x-coordinate should be 4.8 m.')],
+ ['Detecting contact and resolving it',para('The dots mark the centers. Measure from A, starting at zero. The distance to B is d. Both radii are 2 m, so the disks just touch at 4 m. Bring them closer and the overlap depth δ grows.')+diagram('overlap')+pen('d = ‖x<sub>b</sub> − x<sub>a</sub>‖')+para('The double bars mean length. If the centers are farther apart than the radii add up to, the overlap depth is zero.')+pen('δ = max(0, r<sub>a</sub> + r<sub>b</sub> − d)')+para('Let n point from A to B. A negative relative normal velocity means the disks are approaching.')+diagram('approach')+pen('u = (v<sub>b</sub> − v<sub>a</sub>) · n')+para('Detection reports the overlap. With physics enabled, the solver separates the disks and applies an impulse if they are approaching.')+pen('v′<sub>a</sub> = v<sub>a</sub> − J n / m<sub>a</sub>,　 v′<sub>b</sub> = v<sub>b</sub> + J n / m<sub>b</sub>')+note('Select Collision. Drag the dashed outlines together. Should two disks that already move apart receive another bounce?')],
+ ['From meters to pixels',para('Let s be the number of pixels per meter and H the canvas height in pixels. With the world origin at the bottom left and screen coordinates measured from the top left, we draw at')+diagram('pixels')+pen('X = s x,　 Y = H − s y,　 radius = s r')+para('Freeze the state and the renderer draws the same frame again. Hide the disks and we can still update positions, detect contact and record data.')+para('The physics clock accumulates time A. For each full step h, advance the state once.')+diagram('elapsed')+pen('N = ⌊A / h⌋,　 remainder = A − N h')+note('Rendering controls the scene. Debug outlines, readouts and graphs stay available so you can see what the engine knows.')]
+ ];
+ if(id===0)return [
+ ['What changes in a collision?',para('Start with the line joining the two centers. Let n be the unit vector from A to B. The relative normal speed is negative as they approach.')+diagram('approach')+pen('u = (v<sub>b</sub> − v<sub>a</sub>) · n')+para('Integrating the contact force over impact gives an impulse. The disks receive equal and opposite normal impulses.')+diagram('impulse')+pen('m<sub>a</sub> (v′<sub>a</sub> − v<sub>a</sub>) = −J n')+pen('m<sub>b</sub> (v′<sub>b</sub> − v<sub>b</sub>) = +J n')+para('Divide each equation by mass, subtract, and project onto the normal.')+pen('u′ = u + J (1/m<sub>a</sub> + 1/m<sub>b</sub>)')+note('Check the sign of u first. For separating disks, correct any remaining overlap without adding another bounce.')],
+ ['Solving for the impulse',para('Restitution e is the ratio of the separation speed to the approach speed along n. Substitute u′ = −e u into our last equation.')+diagram('bounce')+pen('−(1 + e) u = J (1/m<sub>a</sub> + 1/m<sub>b</sub>)')+pen('J = '+frac('−(1 + e) u','1/m<sub>a</sub> + 1/m<sub>b</sub>'))+para('Friction can add a tangential impulse that spins the disks. A uniform disk has moment of inertia I = mr<sup>2</sup>/2. Here r points from its center to the contact point.')+diagram('spin')+pen('I Δω = <b>r</b> × <b>J</b><sub>t</sub>,　 |J<sub>t</sub>| ≤ μ J')+note('In the default case, each disk has a mass of 1 kg, u = −4 m/s and e = 1. The impulse is 4 N·s. The disks exchange velocities.')]
+ ];
+ if(id===2)return [
+ ['How can particles behave like water?',para('Draw a circle around a particle. Count neighbors, giving more weight to those nearby.')+diagram('neighbors')+pen('ρ<sub>i</sub> = Σ<sub>j</sub> m<sub>j</sub> W(‖x<sub>i</sub> − x<sub>j</sub>‖, h)')+para('Use unit masses and W = max(0, 1 − r<sup>2</sup>/h<sup>2</sup>)<sup>3</sup>. Let h be twice the starting grid spacing. An interior particle counts itself, four side neighbors and four diagonal neighbors.')+pen('ρ<sub>0</sub> = 1 + 4 × 0.75<sup>3</sup> + 4 × 0.5<sup>3</sup> = 3.1875')+para('We only correct excess density. The fractional excess defines the constraint.')+pen('C<sub>i</sub> = max(ρ<sub>i</sub> / ρ<sub>0</sub> − 1, 0)')+note('This density is a weighted sum. Its reference value depends on the kernel and initial spacing.')],
+ ['How far should a particle move?',para('We want the density error to vanish after moving the particles. Expand the constraint to first order around the predicted positions.')+diagram('correct')+pen('0 ≈ C<sub>i</sub> + Σ<sub>k</sub> ∇<sub>k</sub> C<sub>i</sub> · Δx<sub>k</sub>')+para('For this constraint, choose equal-mass corrections along the gradients. Substitute Δx<sub>k</sub> = λ<sub>i</sub> ∇<sub>k</sub> C<sub>i</sub> and solve for λ<sub>i</sub>.')+pen('λ<sub>i</sub> = '+frac('− C<sub>i</sub>','Σ<sub>k</sub> ‖∇<sub>k</sub> C<sub>i</sub>‖<sup>2</sup> + ε'))+para('The positive ε regularizes the denominator. Sum the contributions, repeat the corrections, then recover velocity from displacement.')+pen('v′ = (x<sub>corrected</sub> − x<sub>old</sub>) / Δt')+note('Our demo also adds weak short-range repulsion and local velocity smoothing. Try the dam break with zero density iterations.')]
+ ];
+ if(id===4)return [
+ ['Watch the river from the bank',para('Following a drop of water gives a Lagrangian view. Watching water pass a fixed point gives an Eulerian view.')+para('Let c denote dye concentration. Ignore diffusion and decay. Along a moving drop, c is constant. Apply the chain rule.')+diagram('backtrace')+pen('0 = dc/dt = ∂c/∂t + <b>u</b> · ∇c')+para('Where did the water arriving at x come from? Trace back along the velocity field by one step.')+pen('x<sub>old</sub> ≈ x − Δt <b>u</b>(x)')+pen('c<sub>n+1</sub>(x) ≈ c<sub>n</sub>(x<sub>old</sub>)')+note('The departure point usually lies between four samples. Interpolate their values to estimate the concentration.')],
+ ['How does pressure balance the flow?',para('For an incompressible fluid, inflow balances outflow in each cell. We want ∇ · u′ = 0. Our predicted velocity u* may violate this condition.')+para('Pressure produces acceleration −∇p / ρ. Apply it for one time step, then take the divergence of both sides.')+diagram('flux')+pen('<b>u</b>′ = <b>u</b>* − (Δt / ρ) ∇p')+pen('0 = ∇ · <b>u</b>* − (Δt / ρ) ∇<sup>2</sup>p')+pen('∇<sup>2</sup>p = (ρ / Δt) ∇ · <b>u</b>*')+para('This is the pressure Poisson equation for constant density. The solver applies incremental pressure corrections to face velocities.')+note('Choose Opposing jets. Compare one step with 0 iterations and one with 24, resetting before each run.')]
+ ];
+ if(id===3)return [
+ ['Why does the net push back?',para('Isolate one spring. Its rest length is ℓ<sub>0</sub>, its current length is ℓ, and n points from node i to node j.')+diagram('spring')+pen('U = ½ k (ℓ − ℓ<sub>0</sub>)<sup>2</sup>')+para('Take the negative gradient of the potential energy. Since ∂ℓ/∂x<sub>i</sub> = −n, a stretched spring pulls i toward j.')+pen('F<sub>i</sub> = −∇<sub>i</sub> U = k (ℓ − ℓ<sub>0</sub>) n')+para('Add damping along the edge, then sum the contributions from all edges touching the node.')+pen('F<sub>damping</sub> = b [(v<sub>j</sub> − v<sub>i</sub>) · n] n')+note('The fixed supports exert external forces. Momentum of the ball and net alone need not be conserved.')],
+ ['Which term makes contact two-way?',para('Let n point from the ball to the node. For an approaching contact with relative normal velocity u, choose an impulse that cancels the approach speed.')+diagram('couple')+pen('0 = u + J (w<sub>ball</sub> + w<sub>node</sub>)')+pen('J = −u / (w<sub>ball</sub> + w<sub>node</sub>),　 w = 1/m')+para('Apply opposite impulses. A fixed node has zero inverse mass.')+pen('Δv<sub>ball</sub> = −w<sub>ball</sub> J n,　 Δv<sub>node</sub> = w<sub>node</sub> J n')+para('In one-way mode we set the inverse mass of the ball to zero only in the contact solve. Gravity still acts on the ball, but the net cannot change its velocity.')+note('Keep the masses and stiffness fixed. Switch coupling modes. Where does the rebound energy come from?')]
+ ];
+ return [
+ ['Moving material, temporary grid',para('Picture a rubber block as many tiny parcels. Each material point p remembers its mass, position, velocity and deformation.')+para('First transfer from particles to grid (P2G). The weight w<sub>ip</sub> is the share assigned to node i. The nine weights for each point sum to one.')+diagram('p2g')+pen('m<sub>i</sub> = Σ<sub>p</sub> w<sub>ip</sub> m<sub>p</sub>')+para('Sum over nodes and exchange the order of summation.')+pen('Σ<sub>i</sub> m<sub>i</sub> = Σ<sub>p</sub> m<sub>p</sub> (Σ<sub>i</sub> w<sub>ip</sub>) = Σ<sub>p</sub> m<sub>p</sub>')+note('The total mass is unchanged. The grid is temporary, while particles carry the material history.')],
+ ['How does momentum reach the grid?',para('Approximate velocity around a point using its local velocity gradient C. Write d<sub>ip</sub> = x<sub>i</sub> − x<sub>p</sub> and let h denote grid spacing.')+diagram('local')+pen('v(x<sub>i</sub>) ≈ v<sub>p</sub> + C<sub>p</sub> d<sub>ip</sub>')+para('This MLS-MPM solver uses quadratic B-splines. Multiply by mass and add the stress impulse. Let τ = P F<sup>t</sup>, where superscript t denotes the transpose. V<sub>0</sub> is the reference volume.')+pen('B<sub>p</sub> = m<sub>p</sub> C<sub>p</sub> − (4 Δt V<sub>0</sub> / h<sup>2</sup>) τ<sub>p</sub>')+pen('q<sub>i</sub> = Σ<sub>p</sub> w<sub>ip</sub> (m<sub>p</sub> v<sub>p</sub> + B<sub>p</sub> d<sub>ip</sub>)')+para('For occupied nodes, divide momentum by mass and add gravity. Damping and boundary conditions follow.')+pen('v<sub>i</sub> = q<sub>i</sub> / m<sub>i</sub> + Δt g')+note('The floor blocks downward motion. Internal elastic stress drives the rebound.')],
+ ['Bringing deformation back to particles',para('The grid-to-particle step (G2P) interpolates velocity and fits its local gradient. The second moment of the quadratic kernel is h<sup>2</sup> I / 4, giving the inverse factor 4 / h<sup>2</sup>.')+diagram('g2p')+pen('v′<sub>p</sub> = Σ<sub>i</sub> w<sub>ip</sub> v<sub>i</sub>')+pen('C′<sub>p</sub> = (4 / h<sup>2</sup>) Σ<sub>i</sub> w<sub>ip</sub> v<sub>i</sub> d<span class="limits"><sup>t</sup><sub>ip</sub></span>')+para('A tiny material segment satisfies dx = F dX. The velocity difference across it is approximately C dx, so the new segment is (I + Δt C) dx.')+pen('F′ = (I + Δt C′<sub>p</sub>) F,　 x′<sub>p</sub> = x<sub>p</sub> + Δt v′<sub>p</sub>')+note('In two dimensions J = det F is the area ratio. J = 0.8 means a 20% reduction in area. Shear can change shape without changing area.')],
+ ['From deformation to elastic force',para('Use the polar decomposition F = R S. Here R is the rigid rotation. A pure rotation should produce no elastic force.')+para('The fixed-corotated energy density penalizes distortion and changes in area.')+diagram('strain')+pen('Ψ = μ ‖F − R‖<sup>2</sup> + ½ λ (J − 1)<sup>2</sup>')+para('Differentiate with respect to F, using ∂J/∂F = J F<sup>−t</sup>. This gives the first Piola stress P. Multiply on the right by F<sup>t</sup> to recover the stress term used on the grid.')+pen('P = 2μ (F − R) + λ (J − 1) J F<sup>−t</sup>')+pen('τ = 2μ (F − R) F<sup>t</sup> + λ (J − 1) J I')+note('For plane strain and Poisson ratio 0.25, λ = μ = 0.4 E. A larger Young’s modulus means a greater stress for the same deformation.')]
+ ];
+}
+
+function pagesForLessonZH(){
+ if(id===1)return fallLetter();
+ if(id===6)return [
+ ['看不见的球，还在运动吗？',para('先别急着画球。给每个球写一条记录，里面放位置、速度、质量和半径。即使屏幕是黑的，这些数也可以改变。')+diagram('motion')+pen('状态 S<sub>n</sub> = { x<sub>n</sub>，v<sub>n</sub>，m，r }')+para('若没有外力，在 h 秒里，速度不变，位移就是速度乘时间。')+pen('x<sub>n+1</sub> = x<sub>n</sub> + h v<sub>n</sub>')+para('试试“仅物理”。A 从 2.8 m 出发，向右每秒走 2 m。经过一秒，它的横坐标应为 4.8 m。')+note('右侧的三个开关是教学用拆分。完整引擎还要处理场景、输入、时钟、约束、事件和调试输出。')],
+ ['碰撞检测和响应各算什么？',para('黑点是圆心。从 A 的圆心开始量，把这里记作 0。到 B 的圆心有多远，d 就是多大。两个圆的半径各是 2 米，所以圆心相距 4 米时刚好相切。再靠近一点，多出来的长度就是重叠深度 δ。')+diagram('overlap')+pen('d = ‖x<sub>b</sub> − x<sub>a</sub>‖')+para('双竖线表示量长度。如果圆心距超过两个半径之和，重叠深度就取零。')+pen('δ = max(0, r<sub>a</sub> + r<sub>b</sub> − d)')+para('取从 A 指向 B 的单位向量 n。相对法向速度 u 为负，说明还在靠近。')+diagram('approach')+pen('u = (v<sub>b</sub> − v<sub>a</sub>) · n')+para('仅检测时只报告结果。物理更新也开启时，才把重叠的球分开，并用冲量改变速度。')+pen('v′<sub>a</sub> = v<sub>a</sub> − J n / m<sub>a</sub>，　v′<sub>b</sub> = v<sub>b</sub> + J n / m<sub>b</sub>')+note('开启“仅碰撞”，把两个虚线圈拖到一起。想一想，已经重叠但正在分开的两个球，需要再反弹一次吗？')],
+ ['渲染器从哪里得到画面？',para('球的位置以米计，屏幕却按像素画图。设 1 m 对应 s 个像素，画布高 H 像素，世界坐标的原点在左下角。')+diagram('pixels')+pen('X = s x，　Y = H − s y，　像素半径 = s r')+para('如果把位置更新关掉，渲染器就会反复画出同一帧。反过来，不画球，仍可以继续更新位置、检测碰撞和记录数据。')+para('物理时钟也有自己的节奏。每帧累积经过的时间 A，每够一步 h 就推进一次。')+diagram('elapsed')+pen('N = ⌊A / h⌋，　剩余时间 = A − Nh')+note('这里的“渲染关闭”只关场景绘制，虚线和数字属于调试界面。')]
+ ];
+ if(id===0)return [
+ ['两球相撞，冲量从哪来？',para('先看两球圆心连线。取从 A 指向 B 的单位法向量 n，两球接近时，相对法向速度 u 为负。')+diagram('approach')+pen('u = (v<sub>b</sub> − v<sub>a</sub>) · n')+para('碰撞时间很短，沿法线累积的力就是冲量。作用力与反作用力大小相等，方向相反。')+diagram('impulse')+pen('m<sub>a</sub> (v′<sub>a</sub> − v<sub>a</sub>) = −J n')+pen('m<sub>b</sub> (v′<sub>b</sub> − v<sub>b</sub>) = +J n')+para('把两式各自除以质量，再相减投影到法线上。')+pen('u′ = u + J (1/m<sub>a</sub> + 1/m<sub>b</sub>)')+note('先判断 u 是否小于零。若已在分离，只需处理可能的重叠。')],
+ ['把恢复系数代进去',para('恢复系数 e 是法向分离速度与接近速度的比值。于是 u′ = −e u。将它代回上式，移项，解出冲量。')+diagram('bounce')+pen('−(1 + e) u = J (1/m<sub>a</sub> + 1/m<sub>b</sub>)')+pen('J = '+frac('−(1 + e) u','1/m<sub>a</sub> + 1/m<sub>b</sub>'))+para('沿切线若有摩擦，切向冲量还会产生角冲量。均匀圆盘的转动惯量为 I = mr<sup>2</sup>/2。')+diagram('spin')+pen('I Δω = <b>r</b> × <b>J</b><sub>t</sub>，　|J<sub>t</sub>| ≤ μ J')+note('默认两球各 1 kg，u = −4 m/s，e = 1。算得 J = 4 N·s，所以两个球交换速度。')]
+ ];
+ if(id===2)return [
+ ['一群粒子为什么能像水？',para('想象在一个粒子附近画个圆，数一数邻居。离圆心越近的邻居，权重越大。')+diagram('neighbors')+pen('ρ<sub>i</sub> = Σ<sub>j</sub> m<sub>j</sub> W(‖x<sub>i</sub> − x<sub>j</sub>‖, h)')+para('本例把核函数取成 W = max(0, 1 − r<sup>2</sup>/h<sup>2</sup>)<sup>3</sup>。单位质量，h 为初始间距的两倍。')+pen('ρ<sub>0</sub> = 1 + 4 × 0.75<sup>3</sup> + 4 × 0.5<sup>3</sup> = 3.1875')+para('目标是让局部密度不要超过参考值。把超过的比例记成约束误差。')+pen('C<sub>i</sub> = max(ρ<sub>i</sub> / ρ<sub>0</sub> − 1, 0)')+note('这里的 ρ 是教学模型的加权密度，参考值与核函数、粒子间距有关。')],
+ ['位置应该修正多少？',para('我们希望移动粒子后，过密误差接近零。把 C 在当前预测位置做一阶展开。')+diagram('correct')+pen('0 ≈ C<sub>i</sub> + Σ<sub>k</sub> ∇<sub>k</sub> C<sub>i</sub> · Δx<sub>k</sub>')+para('对这一条约束，让等质量粒子的修正沿梯度方向，取 Δx<sub>k</sub> = λ<sub>i</sub> ∇<sub>k</sub> C<sub>i</sub>，代入后求 λ<sub>i</sub>。')+pen('λ<sub>i</sub> = '+frac('− C<sub>i</sub>','Σ<sub>k</sub> ‖∇<sub>k</sub> C<sub>i</sub>‖<sup>2</sup> + ε'))+para('分母加一个小的正数防止除零。累加每条约束的贡献，反复修正位置，再从位移重建速度。')+pen('v′ = (x<sub>修正</sub> − x<sub>旧</sub>) / Δt')+note('演示还加入了弱的近距离排斥和速度平滑。把迭代次数调为零，再看水柱。')]
+ ];
+ if(id===4)return [
+ ['站在河岸上看流动',para('跟着一滴水走，是拉格朗日的视角。站在固定网格上观察经过的水，就是欧拉的视角。')+para('让 c 表示染料浓度，忽略扩散和衰减。沿着一滴水的轨迹，浓度不变。用链式法则展开。')+diagram('backtrace')+pen('0 = dc/dt = ∂c/∂t + <b>u</b> · ∇c')+para('现在反过来问，下一刻到达 x 的水，上一刻在哪里？沿速度反向走一步。')+pen('x<sub>出发</sub> ≈ x − Δt <b>u</b>(x)')+pen('c<sub>n+1</sub>(x) ≈ c<sub>n</sub>(x<sub>出发</sub>)')+note('出发点通常落在四个采样点之间，所以要插值。欧拉网格说的是在哪里存量，欧拉积分说的是怎样推进时间。')],
+ ['压力怎样让流量平衡？',para('想象一个不能压缩的小格子。流进多少就应流出多少，写成公式就是 ∇ · u′ = 0。预测速度 u* 未必满足这一点。')+para('压力产生加速度 −∇p / ρ。把它作用一个时间步，再对速度两边取散度。')+diagram('flux')+pen('<b>u</b>′ = <b>u</b>* − (Δt / ρ) ∇p')+pen('0 = ∇ · <b>u</b>* − (Δt / ρ) ∇<sup>2</sup>p')+pen('∇<sup>2</sup>p = (ρ / Δt) ∇ · <b>u</b>*')+para('这就是常密度条件下的压力泊松方程。程序逐格修正面速度，相当于迭代施加压力增量。')+note('选迎面对流，点一次单步。把迭代次数从 0 改到 24，重置再点一次，对照两个散度读数。')]
+ ];
+ if(id===3)return [
+ ['网为什么会把球弹回去？',para('先看网里的一根弹簧。设原长 ℓ<sub>0</sub>，当前长度 ℓ，方向 n 从 i 指向 j。')+diagram('spring')+pen('U = ½ k (ℓ − ℓ<sub>0</sub>)<sup>2</sup>')+para('对 i 的位置求势能的负梯度。因为 ∂ℓ/∂x<sub>i</sub> = −n，伸长时节点 i 会被拉向 j。')+pen('F<sub>i</sub> = −∇<sub>i</sub> U = k (ℓ − ℓ<sub>0</sub>) n')+para('再加上抑制相对运动的阻尼力。把所有边的贡献相加，得到节点内力。')+pen('F<sub>阻尼</sub> = b [(v<sub>j</sub> − v<sub>i</sub>) · n] n')+note('固定端点可以提供外力。只把球和网看作系统时，总动量未必守恒。')],
+ ['单向和双向，差在哪一项？',para('球和节点接触时，令 n 从球指向节点，u 为相对法向速度。要求靠近的接触点在碰后不再相互靠近。')+diagram('couple')+pen('0 = u + J (w<sub>球</sub> + w<sub>点</sub>)')+pen('J = −u / (w<sub>球</sub> + w<sub>点</sub>)，　w = 1/m')+para('双向时，分别把法向冲量传给球和节点。固定点的逆质量取零。')+pen('Δv<sub>球</sub> = −w<sub>球</sub> J n，　Δv<sub>点</sub> = w<sub>点</sub> J n')+para('单向时，只在接触求解中令 w<sub>球</sub> = 0。球仍受重力，但网给它的速度修正就消失了。')+note('尝试只换耦合方向，保持质量和刚度相同。球回弹的能量来自哪儿？')]
+ ];
+ return [
+ ['材料在走，网格为什么不走？',para('把一块橡胶看成很多小块。每个物质点 p 记住自己的位置、质量、速度和形变。')+para('第一步是 P2G。令 w<sub>ip</sub> 为点 p 对节点 i 的权重，周围九个权重加起来为 1。')+diagram('p2g')+pen('m<sub>i</sub> = Σ<sub>p</sub> w<sub>ip</sub> m<sub>p</sub>')+para('把所有节点的质量相加，交换求和顺序。')+pen('Σ<sub>i</sub> m<sub>i</sub> = Σ<sub>p</sub> m<sub>p</sub> (Σ<sub>i</sub> w<sub>ip</sub>) = Σ<sub>p</sub> m<sub>p</sub>')+note('物质点没有变成网格。这里只是借网格来算这一步的相互作用。')],
+ ['网格怎样接收动量？',para('在物质点附近，用局部速度梯度 C 近似速度变化。令 d<sub>ip</sub> = x<sub>i</sub> − x<sub>p</sub>，网格间距为 h。')+diagram('local')+pen('v(x<sub>i</sub>) ≈ v<sub>p</sub> + C<sub>p</sub> d<sub>ip</sub>')+para('MLS-MPM 用二次 B 样条。把上式乘以质量，并加上由应力产生的冲量。令 τ = P F<sup>t</sup>，上标 t 表示转置，V<sub>0</sub> 是参考体积。')+pen('B<sub>p</sub> = m<sub>p</sub> C<sub>p</sub> − (4 Δt V<sub>0</sub> / h<sup>2</sup>) τ<sub>p</sub>')+pen('q<sub>i</sub> = Σ<sub>p</sub> w<sub>ip</sub> (m<sub>p</sub> v<sub>p</sub> + B<sub>p</sub> d<sub>ip</sub>)')+para('有质量的节点用动量除以质量求速度，再处理重力、阻尼与边界。')+pen('v<sub>i</sub> = q<sub>i</sub> / m<sub>i</sub> + Δt g')+note('地面只阻止朝下运动的速度分量，回弹来自物体内部的弹性应力。')],
+ ['网格怎样把形变还给粒子？',para('第二次传递叫 G2P。把网格速度插值回物质点，并拟合局部速度梯度。二次核的二阶矩为 h<sup>2</sup> I / 4，所以出现 4 / h<sup>2</sup>。')+diagram('g2p')+pen('v′<sub>p</sub> = Σ<sub>i</sub> w<sub>ip</sub> v<sub>i</sub>')+pen('C′<sub>p</sub> = (4 / h<sup>2</sup>) Σ<sub>i</sub> w<sub>ip</sub> v<sub>i</sub> d<span class="limits"><sup>t</sup><sub>ip</sub></span>')+para('材料微小线段满足 dx = F dX。两端速度差约为 C dx，于是下一步的线段是 (I + Δt C) dx。')+pen('F′ = (I + Δt C′<sub>p</sub>) F，　x′<sub>p</sub> = x<sub>p</sub> + Δt v′<sub>p</sub>')+note('二维时 J = det F 是面积比。若 J = 0.8，局部面积缩小 20%。纯剪切也能改变形状，所以不能只看 J。')],
+ ['从形变算回弹力',para('把形变梯度做极分解 F = R S。R 是刚体转动。我们希望只发生转动时，材料不产生弹力。')+para('固定共旋材料用下面的能量密度惩罚拉伸、剪切和面积变化。')+diagram('strain')+pen('Ψ = μ ‖F − R‖<sup>2</sup> + ½ λ (J − 1)<sup>2</sup>')+para('对 F 求导，用 ∂J/∂F = J F<sup>−t</sup>，得到第一类皮奥拉应力 P。再右乘 F<sup>t</sup>，就得到传给网格的应力项。')+pen('P = 2μ (F − R) + λ (J − 1) J F<sup>−t</sup>')+pen('τ = 2μ (F − R) F<sup>t</sup> + λ (J − 1) J I')+note('本例取平面应变和泊松比 0.25，因此 λ = μ = 0.4 E。杨氏模量越大，抵抗相同形变所需的应力越大。')]
+ ];
+}
+function displayNoteZH(){
+ const d=guideZH[id],notes=$('.notes');
+ notes.innerHTML=pagesForLessonZH().map(([title,content])=>'<section class="sheet"><h2>'+title+'</h2>'+content+'</section>').join('')+
+ '<div class="endNote"><p><strong>想一想　</strong>'+d.q+'</p><details><summary>展开参考答案</summary><p>'+d.a+'</p></details><p class="ref">延伸阅读　<a href="'+d.ref[1]+'" '+(id===1?'':'target="_blank" rel="noopener"')+'>'+d.ref[0]+' ↗</a></p></div>';
+}
+function displayFlowZH(){
+ $('.article').innerHTML='<h2>每个时间步做了什么？</h2><p>浏览器把帧间隔乘以播放倍速，加入时间累加器。每积满一个 Δt 就推进一次物理状态，再绘制最近的结果。为避免切回页面时突然跳跃，每帧最多累计 80 ms 的实际时间。</p><div class="eq">累计时间 += 实际帧间隔 × 倍速<br>当累计时间 ≥ Δt 时，反复执行<br>　　推进物理状态(Δt)<br>　　累计时间 −= Δt<br>如果开启渲染，画出当前状态</div><p>本节 '+$('#dt').textContent+'，单步执行以下过程。</p><ol>'+guideZH[id].flow.map(s=>'<li>'+s+'</li>').join('')+'</ol><details><summary>模型假设与实验提示</summary>'+guideZH[id].body+'</details>';
+}
+function displayNote(){
+ if(language==='zh-CN')return displayNoteZH();
+ const d=guideEN[id],notes=$('.notes');
+ notes.innerHTML=pagesForLesson().map(([title,content])=>'<section class="sheet"><h2>'+title+'</h2>'+content+'</section>').join('')+
+ '<div class="endNote"><p><strong>Try this　 </strong>'+d.q+'</p><details><summary>Show answer</summary><p>'+d.a+'</p></details><p class="ref">Further reading　 <a href="'+d.ref[1]+'" '+(id===1?'':'target="_blank" rel="noopener"')+'>'+d.ref[0]+' ↗</a></p></div>';
+}
+function displayFlow(){
+ if(language==='zh-CN')return displayFlowZH();
+ $('.article').innerHTML='<h2>Inside one time step</h2><p>Each display frame adds elapsed time times playback speed to an accumulator. The solver takes as many full steps as fit, then draws the latest state. Elapsed time is capped at 80 ms per frame to limit jumps after a stall.</p><div class="eq">accumulator += elapsed × speed<br>while accumulator ≥ Δt<br>　　advance physics by Δt<br>　　accumulator −= Δt<br>draw the current state if rendering is on</div><p>Here '+$('#dt').textContent+'. Press Step to run the following sequence once.</p><ol>'+guideEN[id].flow.map(s=>'<li>'+s+'</li>').join('')+'</ol><details><summary>Assumptions and limits</summary>'+guideEN[id].body+'</details>';
+}
+function syncNotes(){
+ const panel=$('.notes').hidden?'.article':'.notes';
+ const el=$(panel);
+ if(el.hidden)return;
+ if(panel==='.notes'){displayNote();if(id===6)bindGeometry()}else displayFlow();
+ appendClose(panel,el);
+}
+function appendClose(panel,el){
+ const close=document.createElement('button');close.className='fold';close.textContent=tr('Close notes and return to the demo ↑','收起，回到实验 ↑');close.onclick=()=>expand(panel);el.append(close);
+}
+function expand(panel){
+ const el=$(panel),open=el.hidden;
+ if(running)run(false);
+ for(let [area,name] of [['.notes','#derive'],['.article','#flow']]){
+ const active=panel===area&&open;
+ $(area).hidden=!active;$(name).setAttribute('aria-expanded',String(active));
+ }
+ if(open)syncNotes();
+ root.scrollIntoView({block:'start'});
+}
+$('#derive').onclick=()=>expand('.notes');
+$('#flow').onclick=()=>expand('.article');
+$('#play').onclick=()=>run(!running);
+$('#step').onclick=()=>{if(S.finished)reset();run(false);notice();tick();run(false)};
+$('#reset').onclick=reset;
+$('#defaults').onclick=()=>{pref[id]={...L.init};$('#speed').value=id===1?'.25':'1';$('#stop').checked=false;$('#engineStop').checked=true;loadLesson(id);syncNotes()};
+$('#speed').onchange=e=>e.target.blur();
+new ResizeObserver(()=>dirty=true).observe(view);
+if(chapter===1)$('#speed').value='.25';
+loadLesson(chapter);
+syncNotes();
+const observer=new IntersectionObserver(items=>{
+ for(let entry of items)if(!entry.isIntersecting&&running)run(false);
+});
+observer.observe($('.stage'));
+requestAnimationFrame(frame);
+return {root,translate,stop:()=>{if(running)run(false)},action:key=>$(key).click()};
+}
+const nav=document.querySelector('nav'),main=document.querySelector('main'),tpl=document.querySelector('template');
+const anchors=['engine','rigid','integration','particles','euler','coupling','mpm'];
+const demos=order.map((chapter,i)=>{
+ const root=document.createElement('article');root.className='lesson';root.id=anchors[i];
+ root.append(tpl.content.cloneNode(true));main.append(root);
+ if(chapter===1)root.querySelector('.stage').id='fall-demo';
+ root.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+ const lesson=lessons[chapter],link=document.createElement('button');link.innerHTML=icon(lesson.icon)+lesson.name;
+ link.onclick=()=>jump(i);nav.append(link);
+ return makeDemo(root,chapter);
+});
+function jump(i){demos[i].root.scrollIntoView({block:'start'});setActive(i)}
+let current=-1;
+function setActive(i){
+ if(i===current)return;
+ current=i;
+ [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+}
+function onScroll(){
+ let idx=0;
+ for(let [i,d] of demos.entries())if(d.root.getBoundingClientRect().top<innerHeight*.36)idx=i;
+ setActive(idx);
+}
+document.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('resize',onScroll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)demos.forEach(d=>d.stop())});
+const full=document.querySelector('#full');
+full.innerHTML=icon('full');
+full.onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{full.title=tr('Use full screen in your browser menu','请使用浏览器的全屏菜单')}
+};
+document.addEventListener('fullscreenchange',()=>{
+ const on=!!document.fullscreenElement;full.innerHTML=icon(on?'exit':'full');
+ translateHeader();
+ if(on)jump(current);
+});
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT')return;
+ if(e.target.tagName==='INPUT'&&((e.target.type==='range'&&e.code==='ArrowRight')||(e.target.type==='checkbox'&&e.code==='Space')))return;
+ if(e.code==='Space'&&e.target.matches('button:focus-visible,summary'))return;
+ let action={Space:'#play',ArrowRight:'#step',KeyR:'#reset'}[e.code];
+ if(action){e.preventDefault();if(!e.repeat||action==='#step')demos[current].action(action)}
+ else if(e.code==='KeyF')full.click();
+ else if(/^[1-7]$/.test(e.key))jump(Number(e.key)-1);
+});
+document.addEventListener('pointerup',e=>{
+ const b=e.target.closest('button,input');if(b&&b.type!=='range')b.blur();
+});
+document.querySelector('#top').onclick=()=>jump(0);
+document.querySelector('#methods').onclick=()=>document.querySelector('#solvers').scrollIntoView();
+document.querySelector('#goSoft').onclick=()=>jump(5);
+document.querySelector('#goMPM').onclick=()=>jump(6);
+// Keep an anchor in the same worked example when translated paragraphs reflow.
+function readingAnchor(){
+ const y=document.querySelector('header').offsetHeight+16;
+ const sections=[...main.children,document.querySelector('#solvers')];
+ const section=sections.find(s=>s.getBoundingClientRect().bottom>y)||sections.at(-1);
+ const blocks=()=>[section,...section.querySelectorAll('.title,.sheet,.endNote,.article,.stage,aside,.metrics,.principle,.solverTable tr')].filter(e=>e.getClientRects().length);
+ const list=blocks();
+ let index=0;
+ for(let i=1;i<list.length;i++)if(list[i].getBoundingClientRect().top<=y)index=i;
+ const before=list[index].getBoundingClientRect();
+ const fraction=Math.max(0,(y-before.top)/Math.max(1,before.height));
+ const offset=y-before.top;
+ return ()=>{
+ const after=(blocks()[index]||section).getBoundingClientRect();
+ const delta=after.top-before.top+(offset>0?fraction*(after.height-before.height):0);
+ window.scrollBy(0,delta);
+ };
+}
+function translateHeader(){
+ const indexLink=document.querySelector('#learn-index');
+ indexLink.href='../?lang='+language;
+ indexLink.title=tr('Back to the learning index','返回学习目录');
+ indexLink.setAttribute('aria-label',indexLink.title);
+ document.title=tr('Physics in Motion · A 2D Notebook','二维物理仿真 · 从引擎到可变形体');
+ nav.setAttribute('aria-label',tr('Sections','章节目录'));
+ [...nav.children].forEach((b,i)=>{const l=lessons[order[i]];b.innerHTML=icon(l.icon)+l.name});
+ const on=!!document.fullscreenElement;
+ full.title=on?tr('Exit full screen (F)','退出全屏 (F)'):tr('Full screen (F)','全屏演示 (F)');
+ full.setAttribute('aria-label',full.title);
+ for(const b of langSwitch.children)b.setAttribute('aria-pressed',String(b.lang===language));
+}
+const langSwitch=document.querySelector('.languages');
+const solverTexts=[...document.querySelectorAll('#solvers [data-zh],footer [data-zh]')].map(el=>[el,el.innerHTML,el.dataset.zh]);
+function translatePage(){
+ document.documentElement.lang=language;
+ translateHeader();
+ for(const [el,en,zh] of solverTexts)el.innerHTML=tr(en,zh);
+}
+function setLanguage(next){
+ if(language===next)return;
+ const restore=readingAnchor();
+ language=next;
+ const address=new URL(location.href);
+ address.searchParams.set('lang',language);
+ history.replaceState(null,'',address);
+ lessons=lessonData();
+ translatePage();
+ demos.forEach(d=>d.translate());
+ restore();
+ onScroll();
+ try{localStorage.setItem('physics-notebook-lang',language)}catch{}
+}
+for(const button of langSwitch.children)button.onclick=()=>setLanguage(button.lang);
+translatePage();
+
+onScroll();
+if(anchors.includes(location.hash.slice(1)))jump(anchors.indexOf(location.hash.slice(1)));
+
+</script>
+</body>
+</html>

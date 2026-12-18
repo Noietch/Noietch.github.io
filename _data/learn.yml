@@ -1,0 +1,43 @@
+# Add one entry per learning site. Chapter IDs match anchors on the linked page.
+- path: /learn/physics/
+  title: Physics in Motion
+  title_zh: 二维物理仿真
+  description: Drag a ball, change gravity, or pause a collision. Follow the sketches and equations to see how a physics engine computes the next frame.
+  description_zh: 拖动小球、改变重力，在碰撞的一刻暂停。对照手绘图和公式，看看物理引擎怎样算出下一帧。
+  illustration: learn-physics.svg
+  chapters:
+    - id: engine
+      title: Engine components
+      title_zh: 引擎拆解
+      question: Does a ball keep moving when rendering stops?
+      question_zh: 关掉渲染，小球还在动吗？
+    - id: rigid
+      title: Rigid bodies
+      title_zh: 刚体碰撞
+      question: What determines how two balls bounce apart?
+      question_zh: 两个球碰撞后，速度怎么变？
+    - id: integration
+      title: Time integration
+      title_zh: 时间积分
+      question: How far does a ball fall in one second?
+      question_zh: 松开手，一秒后球落了多远？
+    - id: particles
+      title: Particle fluids
+      title_zh: 粒子流体
+      question: How do neighboring particles push each other apart?
+      question_zh: 水粒子挤在一起时，怎样散开？
+    - id: euler
+      title: Eulerian fluids
+      title_zh: 欧拉网格
+      question: How does dye travel across a fixed grid?
+      question_zh: 网格不动，染料怎么流动？
+    - id: coupling
+      title: Rigid–soft coupling
+      title_zh: 刚柔耦合
+      question: How does a flexible net launch a ball back up?
+      question_zh: 软网为什么能把刚球弹起来？
+    - id: mpm
+      title: Material point method
+      title_zh: 物质点法 MPM
+      question: How does a rubber block change shape and recover?
+      question_zh: 橡胶块怎样变形，又怎样恢复原状？

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 174" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <pattern id="paper-dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".75" stroke="none" fill="currentColor" opacity=".25"/></pattern>
+    <pattern id="floor-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="m0 8 8-8" opacity=".5"/></pattern>
+  </defs>
+  <rect width="340" height="174" fill="url(#paper-dots)" stroke="none"/>
+  <path d="M15 148h309v8H15z" fill="url(#floor-hatch)" stroke="none"/>
+  <g stroke-width="2">
+    <path d="M13 148Q174 146 327 148"/>
+    <path d="M32 26Q63 26 102 134Q160 -38 218 134Q264 16 310 134" stroke-dasharray="4 6"/>
+    <circle cx="32" cy="26" r="13" fill="white"/>
+    <circle cx="102" cy="134" r="13" fill="white"/>
+    <circle cx="160" cy="48" r="13" fill="currentColor"/>
+    <circle cx="218" cy="134" r="13" fill="white"/>
+    <circle cx="310" cy="134" r="13" fill="white"/>
+    <path d="M151 47q1-7 8-8" stroke="white"/>
+    <path d="M160 65v40l-5-9m5 9 5-9M177 48h40l-9-5m9 5-9 5M79 126l-10-6m12 16-11 2m167-9 8-7m-6 17 10 2"/>
+  </g>
+  <g stroke="none" fill="currentColor" font-family="Chalkboard SE, Comic Sans MS, cursive" font-size="18">
+    <text x="172" y="94">g</text><text x="196" y="36">v</text>
+  </g>
+</svg>
