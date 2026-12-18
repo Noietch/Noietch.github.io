@@ -941,6 +941,12 @@ footer.sticky-bottom {
             filter: grayscale(0%);
           }
         }
+
+        .launch-preview img {
+          padding: 0;
+          border: 0;
+          filter: none;
+        }
       }
 
       .abbr {

@@ -5,11 +5,16 @@
         <div class="col-sm-3 {% if entry.preview %}preview{% else %}abbr{% endif %}{% if entry.launch_video %} mw-100{% endif %}">
         {%- if entry.preview -%}
           {% if entry.launch_video -%}
-          <video class="img-fluid d-block w-100" width="1920" height="1080" controls muted loop playsinline
-                 preload="none" data-autoplay-on-view poster="{{ entry.preview }}" src="{{ entry.launch_video }}"
-                 aria-label="{{ entry.title | escape }} launch video">
-            <a href="{{ entry.launch_video }}">Watch the launch video</a>
-          </video>
+          <a class="launch-preview d-block" href="{{ entry.launch_video }}" title="Watch the full launch video">
+            <picture>
+              {%- if entry.preview_still %}
+              <source media="(prefers-reduced-motion: reduce)" srcset="{{ entry.preview_still }}">
+              {%- endif %}
+              <img class="img-fluid d-block w-100" width="480" height="270" loading="lazy" decoding="async"
+                   src="{{ entry.preview | prepend: '/assets/img/publication_preview/' | relative_url }}"
+                   alt="Watch the full {{ entry.title | split: ':' | first | escape }} launch video">
+            </picture>
+          </a>
           {%- elsif entry.preview contains '://' -%}
           <img class="img-fluid" src="{{ entry.preview }}">
           {%- elsif entry.preview contains '.mp4' or entry.preview contains '.webm' -%}
