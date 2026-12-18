@@ -324,6 +324,11 @@ nav button{height:100%;padding:0}
 #post-intro h1{font-size:clamp(31px,4vw,48px);margin:6px 0}
 #post-intro small{font:15px var(--digit);color:var(--text)}
 #post-intro p{max-width:780px;line-height:1.65}
+.model-links{display:flex;gap:1.3em;margin:0 0 1em;font:17px/1.7 var(--digit)}
+.model-links a{text-decoration:none;color:#595959}
+.model-links a[aria-current],.model-links a:hover{color:#111;border-bottom:2px solid;font-weight:bold}
+#springs [data-ui=num],#mpm [data-ui=num]{width:48px}
+@media(max-width:640px){.model-links{font-size:15px}#springs [data-ui=num],#mpm [data-ui=num]{width:37px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -366,7 +371,7 @@ nav button{height:100%;padding:0}
 <tr><td data-zh="光滑粒子法&lt;br&gt;SPH">Smoothed particle hydrodynamics (SPH)</td><td data-zh="用邻域核函数近似梯度，离散应力散度。">Approximate gradients and stress divergence with neighboring particles.</td><td data-zh="流体或可变形固体。需处理邻居搜索、边界及稳定性。">Fluids and solids. Boundary treatment and neighbor search affect accuracy and cost.</td></tr>
 </tbody></table>
 <p data-zh="本页可直接演示质点弹簧与弹性 MPM。粒子流体实验采用 PBF 密度约束。">Compare the mass–spring net with the MPM block. The particle water example uses position based fluids (PBF).</p>
-<div class="row" style="gap:14px;margin-top:14px"><button class="outline" id="goMPM" data-zh="MPM 方块 ↑">MPM block ↑</button><button class="outline" id="goSoft" data-zh="刚柔耦合 ↓">Coupling ↓</button></div></div></section>
+<div class="row" style="gap:14px;margin-top:14px;flex-wrap:wrap"><button class="outline" id="goSprings" data-zh="质点弹簧 ↑">Mass–spring ↑</button><button class="outline" id="goMPM" data-zh="MPM 方块 ↑">MPM block ↑</button><button class="outline" id="goSoft" data-zh="刚柔耦合 ↓">Coupling ↓</button></div></div></section>
 <footer class="wrap"><button id="methods" data-zh="求解方法一览">Solver comparison</button><div class="keys" data-zh="&lt;kbd&gt;Space&lt;/kbd&gt; 播放 / 暂停　&lt;kbd&gt;→&lt;/kbd&gt; 单步　&lt;kbd&gt;R&lt;/kbd&gt; 重置　&lt;kbd&gt;1–7&lt;/kbd&gt; 跳转章节"><kbd>Space</kbd> Play / pause　<kbd>→</kbd> Step　<kbd>R</kbd> Reset　<kbd>1–7</kbd> Jump to section</div><button id="top" data-zh="回到开头 ↑">Back to top ↑</button></footer>
 
 <script>
@@ -487,11 +492,26 @@ readings:[[tr('Position A',"A 横坐标"),'m',blue],[tr('Position B',"B 横坐�
 lines:[[tr('Position A',"A 横坐标"),blue,0],[tr('Position B',"B 横坐标"),orange,1]],
 formula:tr('Motion → Contact → Drawing',"状态更新 → 接触求解 → 绘制"),
 key:tr('Turn off collisions to let the disks pass through each other. Turn off rendering to track their motion in the graph alone.',"按下开始，两球先靠近、再反弹。关掉碰撞，两球互相穿过。关掉渲染，计算仍可继续，底部读数来自状态数据。")
+},{
+name:tr('Deformables','可变形体'),title:tr('Mass–spring model','可变形物体与质点弹簧模型'),icon:'mpm',
+intro:tr('Pull a node and release it. How does a single tug travel across the net?','拉住一个质点再松手。为什么只拉了一个点，整张网都会动？'),
+hint:tr('Start or drag a node and let go.','点击开始，或拖动任一自由质点后松手。'),
+init:{mode:0,m:.038,k:1400,damp:1,mesh:true,stress:true},
+choice:tr('Starting shape','初始形状'),modes:[tr('Pulled down','中间下拉'),tr('Flat','平放')],
+ranges:[['m',tr('Node mass','质点质量'),'m',.02,.1,.002,3,'kg'],['k',tr('Spring stiffness','弹簧刚度'),'k',300,3600,100,0,'N/m'],['damp',tr('Damping','弹簧阻尼'),'b',0,5,.1,1,'N·s/m']],
+switches:[['mesh',tr('Nodes','质点')],['stress',tr('Stretch','标出拉伸')]],
+readings:[[tr('Center offset','中心位移'),'m'],[tr('Peak stretch','最大伸长率'),'%'],[tr('Elastic energy','弹性势能'),'J',blue],[tr('Kinetic energy','动能'),'J',orange]],
+lines:[[tr('Elastic (J)','弹性势能 (J)'),blue,2],[tr('Kinetic (J)','动能 (J)'),orange,3]],
+formula:'Δℓ = ℓ − ℓ<sub>0</sub><br>U = ½ k (Δℓ)<sup>2</sup>',
+key:tr('Gravity is off. The net starts with elastic energy. As it recoils, nodes gain speed. Try zero damping, then increase it and reset.','这里关掉了重力。下拉的网储存了弹性势能，松手后质点加速，动能增加。试着把阻尼从零调大，重置后比较振动。')
 }];}
 let lessons=lessonData();
-const chapters=[['engine',6],['rigid',0],['integration',1],['particles',2],['euler',4],['mpm',5],['coupling',3]];
+const chapters=[['engine',6],['rigid',0],['integration',1],['particles',2],['euler',4],['springs',7],['mpm',5],['coupling',3]];
 const order=chapters.map(([,id])=>id);
 const anchors=chapters.map(([anchor])=>anchor);
+// Both deformable models share chapter 6 and have independent controls.
+const navTargets=order.map((_,i)=>i).filter(i=>anchors[i]!=='mpm');
+const navIndex=i=>navTargets.indexOf(anchors[i]==='mpm'?anchors.indexOf('springs'):i);
 function makeDemo(root,chapter){
 const $=q=>root.querySelector(q.replace(/#([a-zA-Z]+)/g,'[data-ui="$1"]'));
 $('.speed').insertAdjacentHTML('beforeend',icon('down'));
@@ -500,7 +520,7 @@ const W=12,H=5.6,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),speed=o=>Math.hypot(o.
 
 let id=0,L,P,S,t=0,running=false,lag=0,last=0,history=[],drag=null,unit=1,clockStep=0,dirty=true;
 const pref=lessons.map(l=>({...l.init}));
-const steps=()=>[1/120,[.1,.2,.5][P.mode],1/90,1/240,1/60,1/480,1/120][id];
+const steps=()=>[1/120,[.1,.2,.5][P.mode],1/90,1/240,1/60,1/480,1/120,1/240][id];
 let message=['',''];
 function notice(en='',zh=''){message=[en,zh];renderNotice()}
 function renderNotice(){
@@ -523,7 +543,7 @@ function restartClock(){
  $('#dt').textContent='Δt = '+(id===1?steps()+' s':'1/'+Math.round(1/steps())+' s');
 }
 function reset(){
- drag=null;S=[rigidInit,fallInit,waterInit,netInit,gridInit,mpmInit,engineInit][id]();restartClock();
+ drag=null;S=[rigidInit,fallInit,waterInit,netInit,gridInit,mpmInit,engineInit,netInit][id]();restartClock();
 }
 function hint(){
  let m=L.hint;
@@ -552,6 +572,7 @@ function build(){
  if(id===4&&key==="force")reset();
  if(id===0&&key!=='e'){S.a.m=P.ma;S.b.m=P.mb}
  if(id===3)S.ball.m=P.m;
+ if(id===7&&key==='m')for(const p of S.nodes)p.m=P.m;
  if(!t){history=[];sample()}
  syncNotes();
  };
@@ -583,7 +604,7 @@ function renderLabels(){
  $('#speed').setAttribute('aria-label',tr('Playback speed','播放倍速'));
  $('.stage').setAttribute('aria-label',tr('2D simulation','二维仿真'));
  graph.setAttribute('aria-label',tr('Measurements over simulation time','物理量随仿真时间变化的曲线'));
- $('#num').textContent='0'+(order.indexOf(id)+1);$('h1').textContent=L.title;$('#intro').textContent=L.intro;
+ $('#num').textContent='0'+(navIndex(order.indexOf(id))+1)+(id===7?'a':id===5?'b':'');$('h1').textContent=L.title;$('#intro').textContent=L.intro;
 
  view.setAttribute('aria-label',L.title+tr('. ','。')+L.hint);
  $('#stopLabel').hidden=id!==0;$('#engineLabel').hidden=id!==6||!P.physics||!P.collision;
@@ -1052,19 +1073,22 @@ function netInit(){
  const nodes=[],edges=[];
  for(let j=0;j<4;j++)for(let i=0;i<=24;i++){
  const x=1.2+i*.4,y=2.54+j*.32;
- const p={x,y,x0:x,y0:y,vx:0,vy:0,m:.038,fixed:i===0||i===24,r:.047};
+ const p={x,y,x0:x,y0:y,vx:0,vy:0,m:id===7?P.m:.038,fixed:i===0||i===24,r:.047};
  const connect=(offset,f)=>{const q=nodes[nodes.length-offset];edges.push({p,q,l:Math.hypot(x-q.x,y-q.y),f,strain:0})};
  if(i)connect(1,1);
  if(j){connect(25,1);if(i)connect(26,.65);if(i<24)connect(24,.65)}
  nodes.push(p);
  }
- return {nodes,edges,ball:ball(6,1,0,0,P.m,.62,orange,''),force:0,stretch:0};
+ // Store all rest lengths before imposing the initial displacement.
+ if(id===7&&P.mode===0)for(const p of nodes)if(!p.fixed)
+  p.y+=1.12*Math.sin(Math.PI*(p.x0-1.2)/9.6);
+ return {nodes,edges,ball:id===3?ball(6,1,0,0,P.m,.62,orange,''):null,force:0,stretch:0};
 }
 function netStep(h){
  const {nodes,edges,ball:b}=S;let impulse=0;
  const dt=h/6;
  for(let s=0;s<6;s++){
- for(let p of nodes){p.fx=0;p.fy=p.m*9.8}
+ for(let p of nodes){p.fx=0;p.fy=b?p.m*9.8:0}
  S.stretch=0;
  for(let e of edges){
  const {p,q,l}=e,x=q.x-p.x,y=q.y-p.y,r=Math.hypot(x,y)||1e-8,nx=x/r,ny=y/r;
@@ -1077,6 +1101,7 @@ function netStep(h){
  p.vx+=p.fx*dt/p.m;p.vy+=p.fy*dt/p.m;
  particleStep(p,dt,0);walls(p,.15,0,dt);
  }
+ if(!b)continue;
  if(drag?.o!==b){particleStep(b,dt,9.8);walls(b,.35,9.8,dt)}
  for(let p of nodes){
  let x=p.x-b.x,y=p.y-b.y,r=Math.hypot(x,y),d=b.r+p.r-r;
@@ -1094,7 +1119,19 @@ function netStep(h){
  }
  S.force=impulse/h;
 }
+function springValues(){
+ let elastic=0,motion=0,stretch=0;
+ for(const e of S.edges){
+  const {p,q,l,f}=e,extension=Math.hypot(q.x-p.x,q.y-p.y)-l;
+  e.strain=extension/l;stretch=Math.max(stretch,e.strain);
+  elastic+=.5*f*P.k*extension**2;
+ }
+ for(const p of S.nodes)motion+=.5*p.m*(p.vx*p.vx+p.vy*p.vy);
+ const center=S.nodes[12];
+ return [center.y-center.y0,100*stretch,elastic,motion];
+}
 function measure(){
+ if(id===7)return springValues();
  if(id===0){
  const {a,b}=S;
  return [speed(a),speed(b),Math.hypot(a.m*a.vx+b.m*b.vx,a.m*a.vy+b.m*b.vy),kinetic(a)+kinetic(b)];
@@ -1110,13 +1147,14 @@ function measure(){
  }
  return [speed(S.ball),S.nodes[12].y-S.nodes[12].y0,100*S.stretch,S.force];
 }
+const chartSpan=()=>id===7?2.5:id===1?1:10;
 function sample(){
- history.push([t,measure()]);while(history[0][0]<t-10)history.shift();
+ history.push([t,measure()]);while(history[0][0]<t-chartSpan()-1e-9)history.shift();
 }
 function tick(){
  let h=steps();t+=h;clockStep++;
- [rigidStep,fallStep,waterStep,netStep,gridStep,mpmStep,engineStep][id](h);
- if(t-history.at(-1)[0]>=.025-1e-7||!running)sample();dirty=true;
+ [rigidStep,fallStep,waterStep,netStep,gridStep,mpmStep,engineStep,netStep][id](h);
+ if(id===7||t-history.at(-1)[0]>=.025-1e-7||!running)sample();dirty=true;
 }
 function frame(now){
  if(running){
@@ -1262,12 +1300,19 @@ function drawNet(){
  for(let i=0;i<7;i++)line(x,2.36+i*.22,x+(x===1.2?-.18:.18),2.5+i*.22,gray,.024);
  }
  if(P.mesh)for(let p of nodes){disk(p.x,p.y,.056,p.fixed?'#323232':blue);disk(p.x,p.y,.022,'white')}
+ if(!b){
+  const center=nodes[12];
+  disk(center.x,center.y,.112,'#171717');disk(center.x,center.y,.05,'white');
+  txt(tr('Dashed line · rest position','虚线 · 上边缘原位'),3,1.05,gray,.22);
+  if(P.stress)txt(tr('Bold · stretch > 4%','粗线 · 伸长超过 4%'),9,1.05,gray,.22);
+  return;
+ }
  sphere(b);txt(P.m.toFixed(1)+' kg',b.x,b.y,'white',.21,'center',600);
  if(P.stress)txt(tr('Bold lines · stretch > 4%','粗线 · 伸长超过 4%'),9,1.35,'#787878',.19);
 }
 function chart(values){
  const {w,h}=surface(graph,gc),g=gc,left=45,right=w-9,top=10,bottom=h-21;
- let a=Math.max(0,t-10),b=id===1?1:Math.max(t,10);
+ const span=chartSpan(),a=Math.max(0,t-span),b=Math.max(t,span);
  let hi=.1,lo=0;
  for(let [,v] of [...history,[t,values]])for(let [,,j] of L.lines){hi=Math.max(hi,v[j]);lo=Math.min(lo,v[j])}
  hi=Math.ceil(hi*11)/10;lo=Math.floor(lo*10)/10;
@@ -1277,7 +1322,7 @@ function chart(values){
  const y=top+(bottom-top)*i/2,v=hi-(hi-lo)*i/2;
  g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.strokeStyle='#56565644';g.stroke();g.textAlign='right';g.fillText(Math.abs(v)>999?(v/1000).toFixed(1)+'k':v.toFixed(Math.abs(v)>50?0:1),left-9,y);
  }
- for(let i=0;i<=5;i++){g.textAlign=i===5?'right':'center';g.fillText((a+i*(b-a)/5).toFixed(id===1||a>0?1:0)+' s',left+(right-left)*i/5,h-7)}
+ for(let i=0;i<=5;i++){g.textAlign=i===5?'right':'center';g.fillText((a+i*(b-a)/5).toFixed(id===1||id===7||a>0?1:0)+' s',left+(right-left)*i/5,h-7)}
  for(let [,c,j] of [...L.lines].reverse()){
  g.beginPath();g.strokeStyle=c;g.lineWidth=2;g.lineJoin='round';g.setLineDash(c===teal?[2,4]:c===L.lines[0][1]?[]:[7,4]);
  for(let [time,v] of history)g.lineTo(xx(time),yy(v[j]));
@@ -1290,9 +1335,9 @@ function paint(){
  $('#comparison').hidden=!compare;
  $('.hint').hidden=!!compare||t>0;
  const {w}=surface(view,ctx);unit=w/W;ctx.scale(unit,unit);ctx.lineCap='round';ctx.lineJoin='round';
- [drawRigid,drawFall,drawWater,drawNet,drawGrid,drawMPM,drawEngine][id]();
- $('#time').textContent='t = '+(id===1?neat(t):t.toFixed(3))+' s';
  const values=measure();
+ [drawRigid,drawFall,drawWater,drawNet,drawGrid,drawMPM,drawEngine,drawNet][id]();
+ $('#time').textContent='t = '+(id===1?neat(t):t.toFixed(3))+' s';
  root.querySelectorAll('.reading > b').forEach((e,i)=>e.textContent=id===1?neat(values[i]):values[i].toFixed([2,4,5].includes(id)&&i===0?0:Math.abs(values[i])>=1000?0:(id===4&&i>=2||id===6&&i===2)?3:2));
  chart(values);
 }
@@ -1314,9 +1359,9 @@ function pick(x,y){
  for(let q of S.ps){const d=Math.hypot(x-q.x,y-q.y);if(d<best){best=d;p=q}}
  if(p)return {kind:'pull',p,x,y};
  }else if(id===2)return {kind:'stir',x,y,vx:0,vy:0,when:performance.now()};
- else if(id===3){
+ else if(id===3||id===7){
  let b=S.ball;
- if(near(b.x,b.y,b.r))return {kind:'net',o:b};
+ if(b&&near(b.x,b.y,b.r))return {kind:'net',o:b};
  let best=.33,p;
  for(let q of S.nodes){const d=Math.hypot(q.x-x,q.y-y);if(!q.fixed&&d<best){p=q;best=d}}
  if(p)return {kind:'net',o:p};
@@ -1333,7 +1378,8 @@ view.onpointerdown=e=>{
  if(P.near){let best=Infinity;S.ps.forEach((p,i)=>{let d=Math.hypot(p.x-x,p.y-y);if(d<best){best=d;S.focus=i}})}
  if(!running&&!P.near)run(true);
  }
- if(id===3){drag.o.vx=drag.o.vy=0}
+ if(id===3||id===7){drag.o.vx=drag.o.vy=0}
+ if(id===7&&!running)run(true);
  dirty=true;
 };
 view.onpointermove=e=>{
@@ -1401,6 +1447,11 @@ body:'<h3>把更新状态和画出状态分开</h3><p>先试仅渲染，点击�
 q:'把渲染帧率提高一倍，物理过程会快一倍吗？',a:'这里不会。仿真使用固定时间步和时间累加器，每次刷新只绘制最近的状态。卡顿时会限制补算的时间。',
 ref:['Glenn Fiedler · Fix Your Timestep!','https://gafferongames.com/post/fix_your_timestep/'],
 flow:['读取开关、几何、位置和速度，接收鼠标输入。','若打开物理更新，则按速度推进位置。','若打开碰撞则检查接触。只有同时打开物理更新，才会修正位置和速度。','按渲染开关决定是否画球。独立的诊断界面读取状态和碰撞事件。']
+},{
+body:'<p>左右两端固定。每个自由质点质量相同。水平和竖直弹簧使用滑块上的刚度与阻尼，对角弹簧取这两个值的 65%。每次单步包含 6 个子步，子步长 h = Δt / 6。这里关闭重力，中心位移取上边缘中点向下的位移。</p>',
+q:'为什么网静止时，弹性势能也可能很大？',a:'速度为零只说明动能为零。网被拉住时，弹簧长度仍可能偏离原长，所以储存了弹性势能。',
+ref:['回看半隐式欧拉法','#integration'],
+flow:['先把每个质点的合力清零。','逐根计算弹力和阻尼力，向两端累加大小相等、方向相反的力。','跳过固定和被拖住的节点，用半隐式欧拉法更新其他节点。','重复 6 个子步，记录动能、弹性势能、中心位移和最大伸长率。']
 }];
 const guideEN=[
 {
@@ -1438,6 +1489,11 @@ body:'<p>A scene stores geometry, mass, materials and motion. A clock schedules 
 q:'Does doubling the frame rate make the simulation run twice as fast?',a:'Here the solver takes fixed time steps. A faster display can show more intermediate states without advancing physical time any faster.',
 ref:['Glenn Fiedler · Fix Your Timestep!','https://gafferongames.com/post/fix_your_timestep/'],
 flow:['Read the switches, disk geometry, positions, velocities and pointer input.','When physics is on, advance positions.','Detect contacts if enabled. Resolve overlap and velocity only when physics is also on.','Draw the scene if rendering is enabled. The diagnostics read state independently.']
+},{
+body:'<p>The end columns are fixed. All free nodes have equal mass. Diagonal springs use 65% of the axial stiffness and damping. Each step has six substeps of length h = Δt / 6. Gravity is off. Center offset measures the downward displacement of the top middle node.</p>',
+q:'Can a motionless net store elastic energy?',a:'Yes. A net held out of shape has zero kinetic energy, but stretched or compressed springs still store energy.',
+ref:['Review semi-implicit Euler','#integration'],
+flow:['Clear the force on every node.','Add the spring and damping forces to the endpoints with opposite signs.','Use semi-implicit Euler on every free node, skipping pinned and dragged nodes.','Repeat for six substeps, then measure energy, offset and stretch.']
 }];
 
 const frac=(a,b)=>'<span class="fraction"><span>'+a+'</span><span>'+b+'</span></span>';
@@ -1578,6 +1634,31 @@ function diagram(kind){
    text(x-69,69,'2');text(x+60,69,x===118?'1':'2');text(x,89,x===118?'2 ≠ 1':'2 = 2');text(x,147,x===118?tr('Before','修正前'):tr('After','修正后'));
   }
   caption=tr('With no flow through the top or bottom, equal inflow and outflow give zero divergence.','上下两面没有流量时，左边流入多少，右边就要流出多少，散度才为零。');
+ }else if(kind==='springWork'){
+  height=190;
+  path('M78 146 L354 31 L354 146 Z',gray,1.3,'4 3',light);
+  arrow(78,146,78,10);arrow(78,146,412,146);ln(78,146,354,31,ink,2.6);
+  text(54,24,'F');text(427,152,'Δℓ');text(63,163,'0');
+  text(354,172,'0.02 m');text(381,25,neat(P.k*.02)+' N');
+  text(283,119,'U = '+neat(P.k*.0002)+' J',18);
+  caption=tr('Stretch by 2 cm. The shaded area is the energy stored in this spring.','拉长 2 厘米。阴影面积就是这根弹簧储存的能量。');
+ }else if(kind==='lattice'){
+  height=190;
+  const node=(i,j)=>[60+55*i,38+39*j+(i===3&&j===1?22:0)];
+  for(let i=0;i<7;i++)for(let j=0;j<3;j++){
+   const [x,y]=node(i,j);
+   if(i)ln(x,y,...node(i-1,j));
+   if(j)ln(x,y,...node(i,j-1));
+   if(i&&j){ln(x,y,...node(i-1,j-1),gray,1.2,'4 3');ln(...node(i-1,j),...node(i,j-1),gray,1.2,'4 3')}
+  }
+  for(let i=0;i<7;i++)for(let j=0;j<3;j++){
+   const [x,y]=node(i,j);
+   if(i===0||i===6)square(x-5,y-5,10,10,ink);
+   else dot(x,y,5,i===3&&j===1?ink:'white');
+  }
+  text(225,23,tr('Mass m','质点 m'));
+  arrow(225,106,225,157);text(225,179,tr('Pull','下拉'));
+  caption=tr('Squares are pinned. Dashed diagonal springs resist shear.','方块是固定点。虚线是对角弹簧，它们让网格不容易斜着变形。');
  }else if(kind==='spring'){
   for(const [y,w] of [[44,174],[111,290]]){
    let d='M69 '+y;
@@ -1587,6 +1668,16 @@ function diagram(kind){
   }
   ln(243,52,243,92,gray,1,'3 4');dim(243,359,84,'Δℓ');arrow(69,138,135,138);arrow(359,138,293,138);text(51,119,'i');text(380,140,'j');
   caption=tr('Stretch a spring beyond its rest length and it pulls its ends together.','上面是原长，下面是拉长后的弹簧。伸得越长，两端往回拉的力越大。');
+ }else if(kind==='contactNode'){
+  height=194;
+  path('M50 117 Q225 187 400 117',gray,2);
+  dot(225,72,66,'white');dot(225,72,3);dot(225,152,14,'white');dot(225,152,3);
+  arrow(225,72,291,72);text(257,63,'R');arrow(225,152,239,152);text(248,146,'r');
+  arrow(225,76,225,131);text(211,107,'n');
+  ln(300,72,347,72,gray,1,'3 4');ln(245,152,347,152,gray,1,'3 4');
+  ln(341,72,341,152);text(357,115,'d');
+  text(166,175,tr('Node i','节点 i'));
+  caption=tr('At first touch, d = R + r. The normal n points from the ball to the node.','刚接触时 d = R + r，法线 n 从球心指向节点。');
  }else if(kind==='couple'){
   for(const [i,x] of [122,336].entries()){
    path('M'+(x-90)+' 68q90 48 180 0');dot(x,60,31,'white');dot(x,92,5);arrow(x,97,x,133);if(i)arrow(x,81,x,17);
@@ -1664,7 +1755,43 @@ function fallLetter(){
  note(tr('Explicit Euler uses the starting speed instead. Its first step covers zero distance because the ball starts at rest.','如果改用每步开始时的速度，就是显式欧拉法。第一步的起始速度为零，所以这一步算出的位移也是零。'))]
  ];
 }
+function springLetter(){
+ const k=P.k;
+ return [
+ [tr('What is a mass–spring model?','什么是质点弹簧模型？'),
+ para(tr('Think of a fishing net. Put a small mass at each knot and replace each strand with a spring. A mass stores position and velocity. A spring remembers its rest length.','想象一张渔网。每个绳结上放一个小砝码，每段绳子换成一根弹簧。砝码代表有质量的点，记录位置和速度。弹簧记住自己原来的长度。'))+
+ diagram('lattice')+
+ para(tr('Pull one node down. Its neighbors feel a force, move, and pull their neighbors in turn. At node i, add the forces of all attached springs. Divide by its mass to get acceleration.','向下拉一个点，旁边的点也受到拉力。它们一动，又牵动更远的点。把连到质点 i 的所有弹簧力相加，除以质量，就得到它的加速度。'))+
+ pen('<b>F</b><sub>i</sub> = Σ<sub>j</sub> <b>F</b><sub>ij</sub>　　<b>a</b><sub>i</sub> = <b>F</b><sub>i</sub> / m<sub>i</sub>')+
+ note(tr('The diagram shows a small patch. The demo uses 4 rows of 25 nodes with both ends pinned. Gravity is off.','图里只画了一小块。下方演示有 4 排，每排 25 个质点，左右两端固定，暂时关掉重力。'))],
+ [tr('How hard does one spring pull?','一根弹簧有多大的拉力？'),
+ para(tr('Take a horizontal spring between i and j. Subtract the rest length from the current length. A positive difference means stretch, a negative one compression.','取连接 i 和 j 的一根水平弹簧。用现在的长度减去原长，正值表示拉长，负值表示压短。'))+
+ diagram('spring')+pen('Δℓ = ℓ − ℓ<sub>0</sub>')+
+ para(tr('For a linear spring, doubling the stretch doubles the force. Let n point from i to j. The two ends feel opposite forces.','线性弹簧的伸长量加倍，拉力也加倍。把从 i 指向 j 的单位向量记作 n，两端的弹力方向相反。'))+
+ pen('<b>F</b><sub>i</sub> = k Δℓ <b>n</b>　　<b>F</b><sub>j</sub> = −<b>F</b><sub>i</sub>')+
+ para(tr('Stretch a 0.40 m spring to 0.42 m. Use the stiffness selected below.','把原长 0.40 米的弹簧拉到 0.42 米。用下方滑块选中的刚度计算拉力。'))+
+ pen('F = '+k+' × (0.42 − 0.40) = '+neat(.02*k)+' N')+
+ note(tr('Change stiffness and watch the result above. The diagonal springs in the demo use 65% of this stiffness.','改变刚度，看看上面的结果怎么变。网格中对角弹簧的刚度取这个值的 65%。'))],
+ [tr('Where does the energy go?','松手后，能量去了哪里？'),
+ para(tr('As the stretch grows from zero, the force rises along a straight line. The work stored in a spring is the area under that line.','从原长开始拉伸，力从零沿直线增大。每拉一小段，力乘这段距离就是做的功。把它们加起来，正好是直线下的三角形面积。'))+
+ diagram('springWork')+
+ pen('U = ½ × Δℓ × k Δℓ = ½ k (Δℓ)<sup>2</sup>')+
+ para(tr('The force points toward lower energy. Moving i toward j shortens the spring, so the negative gradient gives the force we used above.','弹力指向势能减小的方向。把 i 沿 n 向 j 移动一点，长度就减少同样的量。对势能取负梯度，就得到刚才的弹力。'))+
+ pen('<b>F</b><sub>i</sub> = −∇<sub>i</sub> U = k Δℓ <b>n</b>')+
+ para(tr('On release, the springs accelerate the nodes. Sum the energy of all the springs and all the moving masses separately to obtain the two curves below.','松手时弹簧带动质点加速。把每根弹簧的势能和每个质点的动能分别相加，就得到下方的两条曲线。'))+
+ pen('U = Σ<sub>e</sub> ½ k<sub>e</sub> (Δℓ<sub>e</sub>)<sup>2</sup>')+
+ pen('K = Σ<sub>i</sub> ½ m<sub>i</sub> ‖<b>v</b><sub>i</sub>‖<sup>2</sup>')+
+ para(tr('Damping resists the change in spring length. Project the relative velocity onto n and multiply by b. The force on j is the opposite.','阻尼会阻碍弹簧长度的变化。将两端的相对速度投影到 n 上，再乘以阻尼系数 b，就得到作用在 i 上的阻尼力大小和方向。j 端受力相反。'))+
+ pen('<b>F</b><sub>d,i</sub> = b [(<b>v</b><sub>j</sub> − <b>v</b><sub>i</sub>) · <b>n</b>] <b>n</b>')+
+ para(tr('Add the elastic and damping forces on each free node. With substep h = Δt / 6, use the same two updates as in free fall.','把作用在每个自由质点上的弹力和阻尼力相加。取子步长 h = Δt / 6，沿用自由落体那一节的两步更新。'))+
+ pen('<b>v</b>′<sub>i</sub> = <b>v</b><sub>i</sub> + h <b>F</b><sub>i</sub> / m<sub>i</sub>')+
+ pen('<b>x</b>′<sub>i</sub> = <b>x</b><sub>i</sub> + h <b>v</b>′<sub>i</sub>')+
+ note(tr('Compare two releases from the same shape with b = 0 and b = 5. Keep mass and stiffness fixed. Numerical integration can also change energy slightly.','保持质量和刚度不变，分别取 b = 0 和 b = 5，从相同的形状释放。比较振动幅度。时间积分本身也会引入少量能量误差。'))]
+ ];
+}
+
 function pagesForLesson(){
+ if(id===7)return springLetter();
  if(id===1)return fallLetter();
  if(id===6)return [
  ['Can an invisible disk still move?',para('Before drawing anything, write down four things about each disk. Where is it? How fast is it moving, and in which direction? What are its mass and radius?')+diagram('motion')+pen('S<sub>n</sub> = { x<sub>n</sub>, v<sub>n</sub>, m, r }')+para('With no net force, velocity stays constant. In h seconds the disk moves by h times its velocity.')+pen('x<sub>n+1</sub> = x<sub>n</sub> + h v<sub>n</sub>')+note('Select Physics and press Start. Disk A starts at 2.8 m and moves right at 2 m/s. After one second, its x-coordinate should be 4.8 m.')],
@@ -1684,11 +1811,11 @@ function pagesForLesson(){
  ['How does pressure balance the flow?',para('For an incompressible fluid, inflow balances outflow in each cell. We want ∇ · u′ = 0. Our predicted velocity u* may violate this condition.')+para('Pressure produces acceleration −∇p / ρ. Apply it for one time step, then take the divergence of both sides.')+diagram('flux')+pen('<b>u</b>′ = <b>u</b>* − (Δt / ρ) ∇p')+pen('0 = ∇ · <b>u</b>* − (Δt / ρ) ∇<sup>2</sup>p')+pen('∇<sup>2</sup>p = (ρ / Δt) ∇ · <b>u</b>*')+para('This is the pressure Poisson equation for constant density. The solver applies incremental pressure corrections to face velocities.')+note('Choose Opposing jets. Compare one step with 0 iterations and one with 24, resetting before each run.')]
  ];
  if(id===3)return [
- ['Why does the net push back?',para('Isolate one spring. Its rest length is ℓ<sub>0</sub>, its current length is ℓ, and n points from node i to node j.')+diagram('spring')+pen('U = ½ k (ℓ − ℓ<sub>0</sub>)<sup>2</sup>')+para('Take the negative gradient of the potential energy. Since ∂ℓ/∂x<sub>i</sub> = −n, a stretched spring pulls i toward j.')+pen('F<sub>i</sub> = −∇<sub>i</sub> U = k (ℓ − ℓ<sub>0</sub>) n')+para('Add damping along the edge, then sum the contributions from all edges touching the node.')+pen('F<sub>damping</sub> = b [(v<sub>j</sub> − v<sub>i</sub>) · n] n')+note('The fixed supports exert external forces. Momentum of the ball and net alone need not be conserved.')],
+ [tr('What changes when we add a ball?','加上刚球，多了什么？'),para(tr('Use the same spring net as in 06a. Turn on gravity and drop a disk onto the nodes. Contact starts when the distance between centers is smaller than the sum of their radii.','沿用 06a 的质点弹簧网。现在打开重力，放入刚球。把网的每个节点看成小圆，两圆心距小于半径之和时就发生了重叠。'))+diagram('contactNode')+pen('δ = max(0, R + r − d)')+para(tr('Separate the overlapping pair along n. If the gap is closing, also apply an impulse to cancel their relative normal speed.','先沿 n 修正重叠。若球和节点还在靠近，再施加冲量，让接触点沿法线的相对速度变成零。'))+pen('u = (<b>v</b><sub>i</sub> − <b>v</b><sub>ball</sub>) · <b>n</b>')+note(tr('The ball stretches the springs. As they shorten, the rising nodes push the ball back up.','球把网压下去，弹簧储存能量。弹簧收缩时，向上运动的节点又把球推起来。'))],
  ['Which term makes contact two-way?',para('Let n point from the ball to the node. For an approaching contact with relative normal velocity u, choose an impulse that cancels the approach speed.')+diagram('couple')+pen('0 = u + J (w<sub>ball</sub> + w<sub>node</sub>)')+pen('J = −u / (w<sub>ball</sub> + w<sub>node</sub>),　 w = 1/m')+para('Apply opposite impulses. A fixed node has zero inverse mass.')+pen('Δv<sub>ball</sub> = −w<sub>ball</sub> J n,　 Δv<sub>node</sub> = w<sub>node</sub> J n')+para('In one-way mode we set the inverse mass of the ball to zero only in the contact solve. Gravity still acts on the ball, but the net cannot change its velocity.')+note('Keep the masses and stiffness fixed. Switch coupling modes. Where does the rebound energy come from?')]
  ];
  return [
- ['Moving material, temporary grid',para('Picture a rubber block as many tiny parcels. Each material point p remembers its mass, position, velocity and deformation.')+para('First transfer from particles to grid (P2G). The weight w<sub>ip</sub> is the share assigned to node i. The nine weights for each point sum to one.')+diagram('p2g')+pen('m<sub>i</sub> = Σ<sub>p</sub> w<sub>ip</sub> m<sub>p</sub>')+para('Sum over nodes and exchange the order of summation.')+pen('Σ<sub>i</sub> m<sub>i</sub> = Σ<sub>p</sub> m<sub>p</sub> (Σ<sub>i</sub> w<sub>ip</sub>) = Σ<sub>p</sub> m<sub>p</sub>')+note('The total mass is unchanged. The grid is temporary, while particles carry the material history.')],
+ ['Moving material, temporary grid',para('The net used permanent spring connections. Now divide a rubber block into parcels that exchange momentum through a temporary grid. Each material point p remembers its mass, position, velocity and deformation.')+para('First transfer from particles to grid (P2G). The weight w<sub>ip</sub> is the share assigned to node i. The nine weights for each point sum to one.')+diagram('p2g')+pen('m<sub>i</sub> = Σ<sub>p</sub> w<sub>ip</sub> m<sub>p</sub>')+para('Sum over nodes and exchange the order of summation.')+pen('Σ<sub>i</sub> m<sub>i</sub> = Σ<sub>p</sub> m<sub>p</sub> (Σ<sub>i</sub> w<sub>ip</sub>) = Σ<sub>p</sub> m<sub>p</sub>')+note('The total mass is unchanged. The grid is temporary, while particles carry the material history.')],
  ['How does momentum reach the grid?',para('Approximate velocity around a point using its local velocity gradient C. Write d<sub>ip</sub> = x<sub>i</sub> − x<sub>p</sub> and let h denote grid spacing.')+diagram('local')+pen('v(x<sub>i</sub>) ≈ v<sub>p</sub> + C<sub>p</sub> d<sub>ip</sub>')+para('This MLS-MPM solver uses quadratic B-splines. Multiply by mass and add the stress impulse. Let τ = P F<sup>t</sup>, where superscript t denotes the transpose. V<sub>0</sub> is the reference volume.')+pen('B<sub>p</sub> = m<sub>p</sub> C<sub>p</sub> − (4 Δt V<sub>0</sub> / h<sup>2</sup>) τ<sub>p</sub>')+pen('q<sub>i</sub> = Σ<sub>p</sub> w<sub>ip</sub> (m<sub>p</sub> v<sub>p</sub> + B<sub>p</sub> d<sub>ip</sub>)')+para('For occupied nodes, divide momentum by mass and add gravity. Damping and boundary conditions follow.')+pen('v<sub>i</sub> = q<sub>i</sub> / m<sub>i</sub> + Δt g')+note('The floor blocks downward motion. Internal elastic stress drives the rebound.')],
  ['Bringing deformation back to particles',para('The grid-to-particle step (G2P) interpolates velocity and fits its local gradient. The second moment of the quadratic kernel is h<sup>2</sup> I / 4, giving the inverse factor 4 / h<sup>2</sup>.')+diagram('g2p')+pen('v′<sub>p</sub> = Σ<sub>i</sub> w<sub>ip</sub> v<sub>i</sub>')+pen('C′<sub>p</sub> = (4 / h<sup>2</sup>) Σ<sub>i</sub> w<sub>ip</sub> v<sub>i</sub> d<span class="limits"><sup>t</sup><sub>ip</sub></span>')+para('A tiny material segment satisfies dx = F dX. The velocity difference across it is approximately C dx, so the new segment is (I + Δt C) dx.')+pen('F′ = (I + Δt C′<sub>p</sub>) F,　 x′<sub>p</sub> = x<sub>p</sub> + Δt v′<sub>p</sub>')+note('In two dimensions J = det F is the area ratio. J = 0.8 means a 20% reduction in area. Shear can change shape without changing area.')],
  ['From deformation to elastic force',para('Use the polar decomposition F = R S. Here R is the rigid rotation. A pure rotation should produce no elastic force.')+para('The fixed-corotated energy density penalizes distortion and changes in area.')+diagram('strain')+pen('Ψ = μ ‖F − R‖<sup>2</sup> + ½ λ (J − 1)<sup>2</sup>')+para('Differentiate with respect to F, using ∂J/∂F = J F<sup>−t</sup>. This gives the first Piola stress P. Multiply on the right by F<sup>t</sup> to recover the stress term used on the grid.')+pen('P = 2μ (F − R) + λ (J − 1) J F<sup>−t</sup>')+pen('τ = 2μ (F − R) F<sup>t</sup> + λ (J − 1) J I')+note('For plane strain and Poisson ratio 0.25, λ = μ = 0.4 E. A larger Young’s modulus means a greater stress for the same deformation.')]
@@ -1696,6 +1823,7 @@ function pagesForLesson(){
 }
 
 function pagesForLessonZH(){
+ if(id===7)return springLetter();
  if(id===1)return fallLetter();
  if(id===6)return [
  ['看不见的球，还在运动吗？',para('先别急着画球。给每个球写一条记录，里面放位置、速度、质量和半径。即使屏幕是黑的，这些数也可以改变。')+diagram('motion')+pen('状态 S<sub>n</sub> = { x<sub>n</sub>，v<sub>n</sub>，m，r }')+para('若没有外力，在 h 秒里，速度不变，位移就是速度乘时间。')+pen('x<sub>n+1</sub> = x<sub>n</sub> + h v<sub>n</sub>')+para('试试“仅物理”。A 从 2.8 m 出发，向右每秒走 2 m。经过一秒，它的横坐标应为 4.8 m。')+note('右侧的三个开关是教学用拆分。完整引擎还要处理场景、输入、时钟、约束、事件和调试输出。')],
@@ -1715,11 +1843,11 @@ function pagesForLessonZH(){
  ['压力怎样让流量平衡？',para('想象一个不能压缩的小格子。流进多少就应流出多少，写成公式就是 ∇ · u′ = 0。预测速度 u* 未必满足这一点。')+para('压力产生加速度 −∇p / ρ。把它作用一个时间步，再对速度两边取散度。')+diagram('flux')+pen('<b>u</b>′ = <b>u</b>* − (Δt / ρ) ∇p')+pen('0 = ∇ · <b>u</b>* − (Δt / ρ) ∇<sup>2</sup>p')+pen('∇<sup>2</sup>p = (ρ / Δt) ∇ · <b>u</b>*')+para('这就是常密度条件下的压力泊松方程。程序逐格修正面速度，相当于迭代施加压力增量。')+note('选迎面对流，点一次单步。把迭代次数从 0 改到 24，重置再点一次，对照两个散度读数。')]
  ];
  if(id===3)return [
- ['网为什么会把球弹回去？',para('先看网里的一根弹簧。设原长 ℓ<sub>0</sub>，当前长度 ℓ，方向 n 从 i 指向 j。')+diagram('spring')+pen('U = ½ k (ℓ − ℓ<sub>0</sub>)<sup>2</sup>')+para('对 i 的位置求势能的负梯度。因为 ∂ℓ/∂x<sub>i</sub> = −n，伸长时节点 i 会被拉向 j。')+pen('F<sub>i</sub> = −∇<sub>i</sub> U = k (ℓ − ℓ<sub>0</sub>) n')+para('再加上抑制相对运动的阻尼力。把所有边的贡献相加，得到节点内力。')+pen('F<sub>阻尼</sub> = b [(v<sub>j</sub> − v<sub>i</sub>) · n] n')+note('固定端点可以提供外力。只把球和网看作系统时，总动量未必守恒。')],
+ [tr('What changes when we add a ball?','加上刚球，多了什么？'),para(tr('Use the same spring net as in 06a. Turn on gravity and drop a disk onto the nodes. Contact starts when the distance between centers is smaller than the sum of their radii.','沿用 06a 的质点弹簧网。现在打开重力，放入刚球。把网的每个节点看成小圆，两圆心距小于半径之和时就发生了重叠。'))+diagram('contactNode')+pen('δ = max(0, R + r − d)')+para(tr('Separate the overlapping pair along n. If the gap is closing, also apply an impulse to cancel their relative normal speed.','先沿 n 修正重叠。若球和节点还在靠近，再施加冲量，让接触点沿法线的相对速度变成零。'))+pen('u = (<b>v</b><sub>i</sub> − <b>v</b><sub>ball</sub>) · <b>n</b>')+note(tr('The ball stretches the springs. As they shorten, the rising nodes push the ball back up.','球把网压下去，弹簧储存能量。弹簧收缩时，向上运动的节点又把球推起来。'))],
  ['单向和双向，差在哪一项？',para('球和节点接触时，令 n 从球指向节点，u 为相对法向速度。要求靠近的接触点在碰后不再相互靠近。')+diagram('couple')+pen('0 = u + J (w<sub>球</sub> + w<sub>点</sub>)')+pen('J = −u / (w<sub>球</sub> + w<sub>点</sub>)，　w = 1/m')+para('双向时，分别把法向冲量传给球和节点。固定点的逆质量取零。')+pen('Δv<sub>球</sub> = −w<sub>球</sub> J n，　Δv<sub>点</sub> = w<sub>点</sub> J n')+para('单向时，只在接触求解中令 w<sub>球</sub> = 0。球仍受重力，但网给它的速度修正就消失了。')+note('尝试只换耦合方向，保持质量和刚度相同。球回弹的能量来自哪儿？')]
  ];
  return [
- ['材料在走，网格为什么不走？',para('把一块橡胶看成很多小块。每个物质点 p 记住自己的位置、质量、速度和形变。')+para('第一步是 P2G。令 w<sub>ip</sub> 为点 p 对节点 i 的权重，周围九个权重加起来为 1。')+diagram('p2g')+pen('m<sub>i</sub> = Σ<sub>p</sub> w<sub>ip</sub> m<sub>p</sub>')+para('把所有节点的质量相加，交换求和顺序。')+pen('Σ<sub>i</sub> m<sub>i</sub> = Σ<sub>p</sub> m<sub>p</sub> (Σ<sub>i</sub> w<sub>ip</sub>) = Σ<sub>p</sub> m<sub>p</sub>')+note('物质点没有变成网格。这里只是借网格来算这一步的相互作用。')],
+ ['材料在走，网格为什么不走？',para('刚才的网靠固定连接的弹簧传力。现在把橡胶分成许多小块，用临时网格传递动量。每个物质点 p 记住自己的位置、质量、速度和形变。')+para('第一步是 P2G。令 w<sub>ip</sub> 为点 p 对节点 i 的权重，周围九个权重加起来为 1。')+diagram('p2g')+pen('m<sub>i</sub> = Σ<sub>p</sub> w<sub>ip</sub> m<sub>p</sub>')+para('把所有节点的质量相加，交换求和顺序。')+pen('Σ<sub>i</sub> m<sub>i</sub> = Σ<sub>p</sub> m<sub>p</sub> (Σ<sub>i</sub> w<sub>ip</sub>) = Σ<sub>p</sub> m<sub>p</sub>')+note('物质点没有变成网格。这里只是借网格来算这一步的相互作用。')],
  ['网格怎样接收动量？',para('在物质点附近，用局部速度梯度 C 近似速度变化。令 d<sub>ip</sub> = x<sub>i</sub> − x<sub>p</sub>，网格间距为 h。')+diagram('local')+pen('v(x<sub>i</sub>) ≈ v<sub>p</sub> + C<sub>p</sub> d<sub>ip</sub>')+para('MLS-MPM 用二次 B 样条。把上式乘以质量，并加上由应力产生的冲量。令 τ = P F<sup>t</sup>，上标 t 表示转置，V<sub>0</sub> 是参考体积。')+pen('B<sub>p</sub> = m<sub>p</sub> C<sub>p</sub> − (4 Δt V<sub>0</sub> / h<sup>2</sup>) τ<sub>p</sub>')+pen('q<sub>i</sub> = Σ<sub>p</sub> w<sub>ip</sub> (m<sub>p</sub> v<sub>p</sub> + B<sub>p</sub> d<sub>ip</sub>)')+para('有质量的节点用动量除以质量求速度，再处理重力、阻尼与边界。')+pen('v<sub>i</sub> = q<sub>i</sub> / m<sub>i</sub> + Δt g')+note('地面只阻止朝下运动的速度分量，回弹来自物体内部的弹性应力。')],
  ['网格怎样把形变还给粒子？',para('第二次传递叫 G2P。把网格速度插值回物质点，并拟合局部速度梯度。二次核的二阶矩为 h<sup>2</sup> I / 4，所以出现 4 / h<sup>2</sup>。')+diagram('g2p')+pen('v′<sub>p</sub> = Σ<sub>i</sub> w<sub>ip</sub> v<sub>i</sub>')+pen('C′<sub>p</sub> = (4 / h<sup>2</sup>) Σ<sub>i</sub> w<sub>ip</sub> v<sub>i</sub> d<span class="limits"><sup>t</sup><sub>ip</sub></span>')+para('材料微小线段满足 dx = F dX。两端速度差约为 C dx，于是下一步的线段是 (I + Δt C) dx。')+pen('F′ = (I + Δt C′<sub>p</sub>) F，　x′<sub>p</sub> = x<sub>p</sub> + Δt v′<sub>p</sub>')+note('二维时 J = det F 是面积比。若 J = 0.8，局部面积缩小 20%。纯剪切也能改变形状，所以不能只看 J。')],
  ['从形变算回弹力',para('把形变梯度做极分解 F = R S。R 是刚体转动。我们希望只发生转动时，材料不产生弹力。')+para('固定共旋材料用下面的能量密度惩罚拉伸、剪切和面积变化。')+diagram('strain')+pen('Ψ = μ ‖F − R‖<sup>2</sup> + ½ λ (J − 1)<sup>2</sup>')+para('对 F 求导，用 ∂J/∂F = J F<sup>−t</sup>，得到第一类皮奥拉应力 P。再右乘 F<sup>t</sup>，就得到传给网格的应力项。')+pen('P = 2μ (F − R) + λ (J − 1) J F<sup>−t</sup>')+pen('τ = 2μ (F − R) F<sup>t</sup> + λ (J − 1) J I')+note('本例取平面应变和泊松比 0.25，因此 λ = μ = 0.4 E。杨氏模量越大，抵抗相同形变所需的应力越大。')]
@@ -1728,7 +1856,7 @@ function pagesForLessonZH(){
 function displayNoteZH(){
  const d=guideZH[id],notes=$('.notes');
  notes.innerHTML=pagesForLessonZH().map(([title,content])=>'<section class="sheet"><h2>'+title+'</h2>'+content+'</section>').join('')+
- '<div class="endNote"><p><strong>想一想　</strong>'+d.q+'</p><details><summary>展开参考答案</summary><p>'+d.a+'</p></details><p class="ref">延伸阅读　<a href="'+d.ref[1]+'" '+(id===1?'':'target="_blank" rel="noopener"')+'>'+d.ref[0]+' ↗</a></p></div>';
+ '<div class="endNote"><p><strong>想一想　</strong>'+d.q+'</p><details><summary>展开参考答案</summary><p>'+d.a+'</p></details><p class="ref">延伸阅读　<a href="'+d.ref[1]+'" '+(id===1||id===7?'':'target="_blank" rel="noopener"')+'>'+d.ref[0]+' ↗</a></p></div>';
 }
 function displayFlowZH(){
  $('.article').innerHTML='<h2>每个时间步做了什么？</h2><p>浏览器把帧间隔乘以播放倍速，加入时间累加器。每积满一个 Δt 就推进一次物理状态，再绘制最近的结果。为避免切回页面时突然跳跃，每帧最多累计 80 ms 的实际时间。</p><div class="eq">累计时间 += 实际帧间隔 × 倍速<br>当累计时间 ≥ Δt 时，反复执行<br>　　推进物理状态(Δt)<br>　　累计时间 −= Δt<br>如果开启渲染，画出当前状态</div><p>本节 '+$('#dt').textContent+'，单步执行以下过程。</p><ol>'+guideZH[id].flow.map(s=>'<li>'+s+'</li>').join('')+'</ol><details><summary>模型假设与实验提示</summary>'+guideZH[id].body+'</details>';
@@ -1737,7 +1865,7 @@ function displayNote(){
  if(language==='zh-CN')return displayNoteZH();
  const d=guideEN[id],notes=$('.notes');
  notes.innerHTML=pagesForLesson().map(([title,content])=>'<section class="sheet"><h2>'+title+'</h2>'+content+'</section>').join('')+
- '<div class="endNote"><p><strong>Try this　 </strong>'+d.q+'</p><details><summary>Show answer</summary><p>'+d.a+'</p></details><p class="ref">Further reading　 <a href="'+d.ref[1]+'" '+(id===1?'':'target="_blank" rel="noopener"')+'>'+d.ref[0]+' ↗</a></p></div>';
+ '<div class="endNote"><p><strong>Try this　 </strong>'+d.q+'</p><details><summary>Show answer</summary><p>'+d.a+'</p></details><p class="ref">Further reading　 <a href="'+d.ref[1]+'" '+(id===1||id===7?'':'target="_blank" rel="noopener"')+'>'+d.ref[0]+' ↗</a></p></div>';
 }
 function displayFlow(){
  if(language==='zh-CN')return displayFlowZH();
@@ -1768,10 +1896,10 @@ $('#flow').onclick=()=>expand('.article');
 $('#play').onclick=()=>run(!running);
 $('#step').onclick=()=>{if(S.finished)reset();run(false);notice();tick();run(false)};
 $('#reset').onclick=reset;
-$('#defaults').onclick=()=>{pref[id]={...L.init};$('#speed').value=id===1?'.25':'1';$('#stop').checked=false;$('#engineStop').checked=true;loadLesson(id);syncNotes()};
+$('#defaults').onclick=()=>{pref[id]={...L.init};$('#speed').value=id===1||id===7?'.25':'1';$('#stop').checked=false;$('#engineStop').checked=true;loadLesson(id);syncNotes()};
 $('#speed').onchange=e=>e.target.blur();
 new ResizeObserver(()=>dirty=true).observe(view);
-if(chapter===1)$('#speed').value='.25';
+if(chapter===1||chapter===7)$('#speed').value='.25';
 loadLesson(chapter);
 syncNotes();
 const observer=new IntersectionObserver(items=>{
@@ -1787,8 +1915,16 @@ const demos=order.map((chapter,i)=>{
  root.append(tpl.content.cloneNode(true));main.append(root);
  if(chapter===1)root.querySelector('.stage').id='fall-demo';
  root.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
- const lesson=lessons[chapter],link=document.createElement('button');link.innerHTML=icon(lesson.icon)+lesson.name;
- link.onclick=()=>jump(i);nav.append(link);
+ if(navTargets.includes(i)){
+  const link=document.createElement('button');
+  link.onclick=()=>jump(i);nav.append(link);
+ }
+ if(chapter===7||chapter===5){
+  const links=document.createElement('div');links.className='model-links';
+  links.innerHTML='<a href="#springs" data-zh="06a 质点弹簧">06a Mass–spring</a><a href="#mpm" data-zh="06b 物质点法">06b MPM</a>';
+  links.querySelector('a[href="#'+root.id+'"]').setAttribute('aria-current','location');
+  root.prepend(links);
+ }
  return makeDemo(root,chapter);
 });
 document.querySelector('#mpm').append(document.querySelector('#solvers'));
@@ -1797,7 +1933,7 @@ let current=-1;
 function setActive(i){
  if(i===current)return;
  current=i;
- [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(navIndex(i)===j)));
 }
 function onScroll(){
  let idx=0;
@@ -1825,13 +1961,14 @@ document.addEventListener('keydown',e=>{
  let action={Space:'#play',ArrowRight:'#step',KeyR:'#reset'}[e.code];
  if(action){e.preventDefault();if(!e.repeat||action==='#step')demos[current].action(action)}
  else if(e.code==='KeyF')full.click();
- else if(/^[1-7]$/.test(e.key))jump(Number(e.key)-1);
+ else if(/^[1-7]$/.test(e.key))jump(navTargets[Number(e.key)-1]);
 });
 document.addEventListener('pointerup',e=>{
  const b=e.target.closest('button,input');if(b&&b.type!=='range')b.blur();
 });
 document.querySelector('#top').onclick=()=>window.scrollTo(0,0);
 document.querySelector('#methods').onclick=()=>document.querySelector('#solvers').scrollIntoView();
+document.querySelector('#goSprings').onclick=()=>jump(anchors.indexOf('springs'));
 document.querySelector('#goSoft').onclick=()=>jump(anchors.indexOf('coupling'));
 document.querySelector('#goMPM').onclick=()=>jump(anchors.indexOf('mpm'));
 // Keep an anchor in the same worked example when translated paragraphs reflow.
@@ -1860,14 +1997,14 @@ function translateHeader(){
  indexLink.setAttribute('aria-label',indexLink.title);
  document.title=tr('Physics in Motion · A 2D Notebook','二维物理仿真 · 从引擎到可变形体');
  nav.setAttribute('aria-label',tr('Sections','章节目录'));
- [...nav.children].forEach((b,i)=>{const l=lessons[order[i]];b.innerHTML=icon(l.icon)+l.name});
+ [...nav.children].forEach((b,i)=>{const l=lessons[order[navTargets[i]]];b.innerHTML=icon(l.icon)+l.name});
  const on=!!document.fullscreenElement;
  full.title=on?tr('Exit full screen (F)','退出全屏 (F)'):tr('Full screen (F)','全屏演示 (F)');
  full.setAttribute('aria-label',full.title);
  for(const b of langSwitch.children)b.setAttribute('aria-pressed',String(b.lang===language));
 }
 const langSwitch=document.querySelector('.languages');
-const solverTexts=[...document.querySelectorAll('#post-intro [data-zh],#solvers [data-zh],footer [data-zh]')].map(el=>[el,el.innerHTML,el.dataset.zh]);
+const solverTexts=[...document.querySelectorAll('#post-intro [data-zh],.model-links [data-zh],#solvers [data-zh],footer [data-zh]')].map(el=>[el,el.innerHTML,el.dataset.zh]);
 function translatePage(){
  document.documentElement.lang=language;
  translateHeader();
