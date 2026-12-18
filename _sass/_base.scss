@@ -809,6 +809,9 @@ footer.sticky-bottom {
 // Education
 .education {
   margin-top: 2rem;
+  @media (max-width: 360px) {
+    th.when { white-space: normal; }
+  }
   h1 {
     @extend %section-header;
   }
@@ -1002,6 +1005,12 @@ footer.sticky-bottom {
       }
 
       .links {
+        @media (max-width: 575px) {
+          display: flex;
+          flex-wrap: wrap;
+          column-gap: 0.35rem;
+        }
+
         a.btn {
           color: #fff;
           background: #555;
@@ -1010,6 +1019,7 @@ footer.sticky-bottom {
           padding: 0.1rem 0.4rem;
           margin-right: 0.25rem;
           margin-top: 0.25rem;
+          @media (max-width: 575px) { margin: 0.25rem 0 0; }
           font-size: 0.75rem;
           text-transform: lowercase;
           letter-spacing: 0.02em;

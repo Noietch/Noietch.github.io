@@ -2,9 +2,15 @@
 ---
 <!-- _layouts/bib.html -->
       <div class="row">
-        <div class="col-sm-3 {% if entry.preview %}preview{% else %}abbr{% endif %}">
+        <div class="col-sm-3 {% if entry.preview %}preview{% else %}abbr{% endif %}{% if entry.launch_video %} mw-100{% endif %}">
         {%- if entry.preview -%}
-          {% if entry.preview contains '://' -%}
+          {% if entry.launch_video -%}
+          <video class="img-fluid d-block w-100" width="1920" height="1080" controls muted loop playsinline
+                 preload="none" data-autoplay-on-view poster="{{ entry.preview }}" src="{{ entry.launch_video }}"
+                 aria-label="{{ entry.title | escape }} launch video">
+            <a href="{{ entry.launch_video }}">Watch the launch video</a>
+          </video>
+          {%- elsif entry.preview contains '://' -%}
           <img class="img-fluid" src="{{ entry.preview }}">
           {%- elsif entry.preview contains '.mp4' or entry.preview contains '.webm' -%}
             {%- assign video_ext = entry.preview | split: '.' | last -%}
@@ -179,6 +185,9 @@
           {%- if entry.code %}
             <a href="{{ entry.code }}" class="btn btn-sm z-depth-0" role="button">Code</a>
           {%- endif %}
+          {%- if entry.dataset %}
+            <a href="{{ entry.dataset }}" class="btn btn-sm z-depth-0" role="button">Dataset</a>
+          {%- endif %}
           {%- if entry.poster %}
             {% if entry.poster contains '://' -%}
             <a href="{{ entry.poster }}" class="btn btn-sm z-depth-0" role="button">Poster</a>
@@ -195,6 +204,9 @@
           {%- endif %}
           {%- if entry.website %}
             <a href="{{ entry.website }}" class="btn btn-sm z-depth-0" role="button">Website</a>
+          {%- endif %}
+          {%- if entry.leaderboard %}
+            <a href="{{ entry.leaderboard }}" class="btn btn-sm z-depth-0" role="button">Leaderboard</a>
           {%- endif %}
           </div>
           {% if site.badges %}
