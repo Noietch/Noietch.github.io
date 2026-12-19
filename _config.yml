@@ -256,7 +256,7 @@ defaults:
 # -----------------------------------------------------------------------------
 
 jekyll-minifier:
-  exclude: ['robots.txt', 'blogs/physics/index.html']
+  exclude: ['robots.txt', 'blogs/physics/index.html', 'blogs/rendering/index.html']
   uglifier_args:
     harmony: true
 

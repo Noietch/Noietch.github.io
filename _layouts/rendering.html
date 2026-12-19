@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page.title | escape }} · {{ site.first_name }} {{ site.last_name }}</title>
+<meta name="author" content="Heqing Yang">
+<meta name="description" content="{{ page.description | escape }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 26 16 4 29 26Z' stroke='black' fill='white' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#1b1b1b;--pen:"Chalkboard SE","Comic Sans MS","Segoe Print","Hannotate SC","HanziPen SC","Kaiti SC",STKaiti,KaiTi,cursive;--head:66px;--rule:#ccc}
+*{box-sizing:border-box}html{scroll-padding-top:var(--head)}
+body{color:var(--ink);background:white;margin:0;font:17px/1.55 var(--pen);-webkit-font-smoothing:antialiased}
+.wrap{width:min(92%,1290px);margin:auto}button,input,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button,select{border:none;background:none;padding:0}a{color:inherit;text-underline-offset:4px}button:hover,a:hover{opacity:.7}
+:focus-visible{outline:2px dashed currentColor;outline-offset:4px}svg{display:block;flex:none}button,a{ -webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:10;background:white}
+header .wrap,nav,.languages,.title,.row,.tools,.buttons,.range,.switch,.panelhead,footer{display:flex;align-items:center}
+header .wrap{height:var(--head);gap:clamp(10px,2.5vw,38px);border-bottom:1.6px solid}
+nav{flex:auto;justify-content:space-between;height:100%;gap:8px}
+nav a{display:flex;align-items:center;gap:6px;position:relative;height:100%;color:#444;white-space:nowrap;text-decoration:none}
+nav a[aria-current]{font-weight:700;color:#070707}
+nav a[aria-current]:after{content:'';position:absolute;width:100%;bottom:9px;height:4px;border-top:2.5px solid;border-radius:50%;transform:rotate(-2deg)}
+.icon{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.languages{border:1px solid;border-radius:5px 3px;overflow:hidden;flex:none}
+.languages button{font-size:14px;padding:4px 8px;min-width:39px}.languages [aria-pressed=true],.dark,.modes [aria-pressed=true]{background:#1b1b1b;color:#fff}
+#intro{padding:25px 0 23px;border-bottom:1px dashed #999}#intro small{font-size:15px;color:#444}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(33px,4vw,48px);line-height:1.3;margin:8px 0}
+#intro p{max-width:850px;line-height:1.7}
+article{padding:28px 0 40px}article+article,footer{border-top:2px solid}
+.title,.panelhead,.tools,.range,.switch,footer{justify-content:space-between;gap:14px}
+.title{margin-bottom:22px}.row{gap:14px}h2{font-size:clamp(27px,2.65vw,38px);line-height:1.35}
+.num{width:41px;height:38px;display:grid;place-items:center;border:2px solid;border-radius:49% 57% 51% 50%;transform:rotate(-6deg);font-weight:600;font-size:20px;flex:none}
+.lead,.caption,.note,small{color:#454545}.lead{margin-top:6px}
+.btn{white-space:nowrap;min-height:38px;border:1.4px solid var(--ink);border-radius:6px 4px 8px 5px;display:inline-flex;gap:7px;align-items:center;justify-content:center;font-size:16px;padding:5px 14px}
+.btn .icon,.panelhead .icon{height:17px;width:17px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(285px,26vw,353px);gap:27px 32px}
+.stage{display:flex;flex-direction:column;border:1.6px solid #232323;border-radius:9px 5px 11px 6px / 5px 9px 6px 7px;overflow:hidden;align-self:start;min-width:0}
+canvas{display:block;width:100%;aspect-ratio:5/3;cursor:grab;touch-action:pan-y;background:radial-gradient(#d6d6d6 .85px,transparent .95px) center/18px 18px}
+canvas:active{cursor:grabbing}.probe{cursor:crosshair;touch-action:manipulation}
+.tools{padding:11px 15px;border-top:1px solid;min-height:58px}.caption{font-size:15px}.buttons{gap:14px;flex:none}.buttons button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px}
+.buttons .icon{width:17px;height:17px}.buttons .dark{padding:6px 13px;border-radius:6px 4px;min-width:90px;justify-content:center}
+aside{min-width:0;display:flex;flex-direction:column;gap:15px}.panelhead{border-bottom:1.4px solid;padding:2px 0 9px}
+.panelhead h3{display:flex;gap:8px;align-items:center;font-size:21px}.panelhead button{font-size:14px;color:#474747}
+.modes{display:flex;border:1px solid;border-radius:6px 4px 7px 5px;overflow:hidden}
+.modes button{flex:1;font-size:15px;min-height:38px;padding:4px}.modes button+button{border-left:1px solid var(--ink)}
+.range output{font-weight:650;font-variant-numeric:tabular-nums}
+input{accent-color:#181818}input[type=range]{appearance:none;display:block;width:100%;height:20px;margin:5px 0 0;background:linear-gradient(to right,#222 var(--fill),#ccc var(--fill)) center/100% 3px no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:47% 54%;background:white;border:2px solid #1a1a1a}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;background:white;border:2px solid;border-radius:50%}
+input[type=checkbox]{width:18px;height:18px;margin:0}
+.readings{border-top:1px dashed #aaa;margin-top:3px;display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;padding-top:14px}
+.readings div{min-width:0}.readings small{font-size:14px;display:block}.readings b{font-size:21px;display:block;line-height:1.35;overflow-wrap:anywhere}
+.try{font-size:16px;line-height:1.65}.try:before{content:'✳  ';font:17px Georgia}
+.worked{text-align:center;margin:22px auto 0;font-size:1.08em;letter-spacing:.01em;overflow-wrap:anywhere}
+details{border-top:1px dashed #999;margin:16px 0 0;padding-top:16px}
+summary{cursor:pointer;list-style:none;width:fit-content;padding:5px 0}summary::-webkit-details-marker{display:none}
+summary b{display:flex;align-items:center;gap:8px;font-size:18px}
+summary b:after{content:'＋';font:17px sans-serif}details[open] summary b:after{content:'−'}
+.sheet{--pitch:39px;--pad:64px;margin:12px auto 0;padding:0 24px var(--pitch) var(--pad);max-width:889px;font:20px/var(--pitch) var(--pen);background:linear-gradient(to right,transparent calc(var(--pad) - 18px),#bbb calc(var(--pad) - 18px),#bbb calc(var(--pad) - 17px),transparent calc(var(--pad) - 17px)),repeating-linear-gradient(transparent 0 calc(var(--pitch) - 1px),#ddd calc(var(--pitch) - 1px) var(--pitch));background-position:0 -4px;overflow-wrap:anywhere}
+.sheet h3{text-align:center;font-size:1.31em;line-height:1.48;padding:calc(var(--pitch)*.5) 0;min-height:calc(var(--pitch)*2)}
+.sheet p,.eq{transform:skewX(-3deg)}.eq{text-align:center;font-size:1.08em;color:#111}.eq strong{position:relative;font-weight:600;display:inline-block}
+.eq strong:after{content:'';position:absolute;inset:1px -10px -1px;border:1.5px solid;border-radius:46% 53% 48% 51%;transform:rotate(-1.4deg)}
+sub,sup{font:inherit;font-size:.73em;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}
+.note{font-size:.94em}.note:before{content:'✳  ';font:17px Georgia}
+figure{margin:auto;text-align:center}figure svg{background:#ffffffeb;display:block;width:100%;height:calc(var(--pitch)*5);margin:auto;max-width:555px}
+figcaption{font-size:.91em;color:#444;text-wrap:balance}.bottom{margin:auto;padding:16px 0 0;display:flex;justify-content:space-between;font-size:15px}
+footer{padding:20px 0 38px;flex-wrap:wrap}footer small{font-size:14px}.only-mobile{display:none}
+@media(max-width:1250px){nav .icon{display:none}header .wrap{gap:16px}.tools{align-items:start;flex-direction:column;gap:8px}.buttons{width:100%;justify-content:space-between}}
+@media(max-width:1010px){nav a{font-size:14px}.layout{gap:20px}.readings b{font-size:19px}}
+@media(max-width:930px){.layout{grid-template-columns:1fr}.tools{flex-direction:row;align-items:center}.buttons{width:auto}aside{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}.panelhead,.readings,.try{grid-column:1/-1}.readings{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:850px){
+:root{--head:100px}
+header .wrap{display:grid;grid-template-columns:1fr auto auto;grid-template-rows:37px 1fr;gap:0 16px}
+header .home{display:flex;align-items:center;gap:8px;text-decoration:none}.only-mobile{display:inline;font-size:14px}
+nav{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+nav a{justify-content:center;font-size:15px}nav a[aria-current]:after{bottom:0;width:70%;left:15%}
+.languages button{font-size:12px;padding:3px 6px;min-width:32px}.icon{width:18px;height:18px}
+}
+@media(max-width:640px){
+body{font-size:16px}.wrap{width:93%}.title{align-items:start;flex-wrap:wrap;gap:10px;margin-bottom:15px}.lead{font-size:15px}
+article{padding:20px 0 25px}h2{font-size:25px}.row{gap:9px}.num{font-size:16px;width:32px;height:31px}.btn{min-height:32px;font-size:14px}
+#intro{padding:16px 0}#intro small{font-size:13px}#intro p{font-size:15px}
+.tools{flex-direction:column;align-items:stretch;padding:9px 10px;gap:9px}.caption{font-size:14px}.buttons{justify-content:space-between}
+.sheet{--pitch:33px;--pad:23px;padding-right:6px;font-size:17px}.sheet h3{font-size:1.2em}.eq{font-size:1em}.sheet figure svg{height:calc(var(--pitch)*4)}
+aside{display:flex;gap:12px}.readings{grid-template-columns:1fr 1fr;gap:10px}.readings b{font-size:19px}
+}
+@media(max-width:390px){nav a{font-size:13px}.sheet{font-size:16px}.modes button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="home" href="../" aria-label="Blogs"><svg viewBox="0 0 24 24" class="icon"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span class="only-mobile">Blogs</span></a>
+<nav aria-label="Chapters"></nav>
+<div class="languages"><button lang="zh-CN">中文</button><button lang="en">EN</button></div>
+<button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24" class="icon"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div></header>
+<div id="intro" class="wrap"><small><a class="home" href="../">Blogs</a>　/　Heqing Yang　·　<time datetime="2026-12-18">2026-12-18</time></small><h1>{{ page.title | escape }}</h1>{{ content }}</div>
+<main class="wrap"></main>
+<footer class="wrap"><a class="home" href="../">← Blogs</a><small></small><a href="#intro" id="top"></a></footer>
+<script>
+'use strict';
+const $=(sel,root=document)=>root.querySelector(sel), $$=(sel,root=document)=>[...root.querySelectorAll(sel)];
+const params=new URLSearchParams(location.search);
+let zh=/^zh/i.test(params.get('lang')||navigator.language);
+const t=(en,cn)=>zh?cn:en, rad=Math.PI/180, clamp=(n,a=0,b=1)=>Math.max(a,Math.min(n,b));
+const gray=v=>'rgb('+[v,v,v].join(',')+')';
+const icons={
+ pipeline:'M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10',
+ camera:'M2 6h5l2-3h6l2 3h5v14H2z M16 13a4 4 0 1 0-8 0 4 4 0 0 0 8 0',
+ raster:'M3 3h18v18H3zM9 3v18m6-18v18M3 9h18M3 15h18',
+ depth:'M12 2 2 8l10 6 10-6zM2 12l10 6 10-6M2 16l10 6 10-6',
+ texture:'M3 3h18v18H3zM3 3l18 18M3 12h18M12 3v18',
+ light:'M16 12a4 4 0 1 0-8 0 4 4 0 0 0 8 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+ shadows:'M19 9a7 7 0 1 0-14 0 7 7 0 0 0 14 0M12 2v14m2-12v10m2-9v8m2-7v6M2 20h20',
+ sampling:'M2 20h6v-6h6V8h6V2M2 15 15 2',
+ play:'M6 3l14 9L6 21z',pause:'M8 4v16m8-16v16',reset:'M3 10a9 9 0 1 1 1 7M3 3v7h7',step:'M4 4l12 8-12 8zM20 4v16',
+ pen:'m4 15 12-12 5 5L9 20l-6 1zM13 6l5 5M4 15l5 5',
+ sliders:'M3 6h5m4 0h9M3 18h10m4 0h4M8 3h4v6H8zM13 15h4v6h-4z'
+};
+const icon=k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{let d=Math.hypot(...a)||1;return a.map(x=>x/d)};
+const orient=([x,y],[u,v],[a,b])=>(u-x)*(b-y)-(v-y)*(a-x);
+function weights([a,b,c],p){
+ const d=orient(a,b,c);
+ if(Math.abs(d)<1e-8)return [-1,-1,-1];
+ return [orient(b,c,p)/d,orient(c,a,p)/d,orient(a,b,p)/d];
+}
+const inside=w=>Math.min(...w)>=-1e-8;
+function line(c,x,y,u,v,width=2,color='#222',dash=[]){
+ c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=width;c.strokeStyle=color;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+}
+function arrow(c,x,y,X,Y,color='#222',w=2){
+ const a=Math.atan2(Y-y,X-x);
+ line(c,x,y,X,Y,w,color);
+ for(const s of [-.46,.46])line(c,X,Y,X-11*Math.cos(a+s),Y-11*Math.sin(a+s),w,color)
+}
+function circle(c,x,y,r,fill='#222',edge='',w=2){
+ c.beginPath();c.arc(x,y,r,0,2*Math.PI);if(fill){c.fillStyle=fill;c.fill()}if(edge){c.lineWidth=w;c.strokeStyle=edge;c.stroke()}
+}
+function polygon(c,points,fill,stroke='',w=2){
+ c.beginPath();for(const p of points)c.lineTo(p[0],p[1]);c.closePath();
+ if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
+}
+const fonts=getComputedStyle(document.documentElement).getPropertyValue('--pen').trim();
+function label(c,x,y,str,size=22,align='center',color='#242424'){
+ c.fillStyle=color;c.font=size+'px '+fonts;c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y);
+}
+function probe(c,x,y){
+ circle(c,x,y,10,'','#fff',5);circle(c,x,y,10,'','#111',2.5);
+ for(const d of [-1,1]){line(c,x+d*6,y,x+d*16,y,2);line(c,x,y+d*6,x,y+d*16,2)}
+ circle(c,x,y,2,'#111','#fff',1);
+}
+function surface(w,h){
+ const el=document.createElement('canvas');el.width=w;el.height=h;return el.getContext('2d');
+}
+function pixels(c,x,y,w,h,buffer,bw=w,bh=h,smooth=false){
+ const g=surface(bw,bh);g.putImageData(buffer,0,0);c.imageSmoothingEnabled=smooth;c.drawImage(g.canvas,x,y,w,h);c.imageSmoothingEnabled=true;
+}
+function put(data,i,v){data[i]=data[i+1]=data[i+2]=v;data[i+3]=255}
+// Interpolate attributes at a regular lattice of sample centers.
+function scan(tri,w,h,visit){
+ const [a,b,c]=tri,d=orient(a,b,c);
+ if(Math.abs(d)<1e-8)return;
+ const x0=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0])-.5)),x1=Math.min(w-1,Math.floor(Math.max(a[0],b[0],c[0])-.5));
+ const y0=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1])-.5)),y1=Math.min(h-1,Math.floor(Math.max(a[1],b[1],c[1])-.5));
+ const dx=(b[1]-c[1])/d,ex=(c[1]-a[1])/d;
+ for(let y=y0;y<=y1;y++){
+  let l=orient(b,c,[x0+.5,y+.5])/d,m=orient(c,a,[x0+.5,y+.5])/d;
+  for(let x=x0;x<=x1;x++,l+=dx,m+=ex){
+   const n=1-l-m;
+   if(l>=-1e-8&&m>=-1e-8&&n>=-1e-8)visit(y*w+x,l,m,n,x,y);
+  }
+ }
+}
+// A cabin assembled from triangles. Positions use y up, with the front wall at positive z.
+function buildMesh(){
+ const points=[],faces=[],index=new Map();
+ function vertex(p){
+  const key=p.join(',');
+  if(!index.has(key)){index.set(key,points.length);points.push(p)}
+  return index.get(key);
+ }
+ const tri=(a,b,c,shade)=>faces.push({v:[a,b,c].map(vertex),shade,normal:norm(cross(sub(b,a),sub(c,a)))});
+ function quad(a,b,c,d,shade){tri(a,b,c,shade);tri(a,c,d,shade)}
+ function block(x,y,z,w,h,d,v){
+  const X=x+w,Y=y+h,Z=z+d;
+  quad([x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z],v);
+  quad([X,y,z],[x,y,z],[x,Y,z],[X,Y,z],v);
+  quad([x,y,z],[x,y,Z],[x,Y,Z],[x,Y,z],v);
+  quad([X,y,Z],[X,y,z],[X,Y,z],[X,Y,Z],v);
+  quad([x,Y,Z],[X,Y,Z],[X,Y,z],[x,Y,z],v);
+  quad([x,y,z],[X,y,z],[X,y,Z],[x,y,Z],v);
+ }
+ block(-3.3,-.22,-2.65,6.6,.22,5.3,248);
+ block(-1.25,0,-1.1,2.5,1.58,2.2,234);
+ for(const z of [-1.1,1.1])tri([-1.25,1.58,z],[1.25,1.58,z],[0,2.78,z],234);
+ for(const s of [-1,1]){
+  const edge=s*1.55;
+  quad([0,2.84,-1.36],[0,2.84,1.36],[edge,1.4,1.36],[edge,1.4,-1.36],96);
+  quad([edge,1.4,-1.36],[edge,1.4,1.36],[edge,1.29,1.36],[edge,1.29,-1.36],52);
+  for(const z of [-1.36,1.36])quad([0,2.84,z],[edge,1.4,z],[edge,1.29,z],[0,2.73,z],49);
+  quad([0,2.73,-1.36],[0,2.73,1.36],[edge,1.29,1.36],[edge,1.29,-1.36],55);
+ }
+ block(.57,1.84,-.82,.38,1.06,.38,187);block(.53,2.87,-.86,.46,.12,.46,90);
+ block(-.34,.005,1.1,.68,1.19,.05,90);block(.17,.54,1.15,.075,.075,.04,243);
+ block(-.43,.005,1.16,.86,.105,.24,161);
+ function windowPane(x,z){
+  block(x,.54,z,.49,.54,.035,46);
+  block(x+.223,.54,z+.035,.044,.54,.018,226);
+  block(x,.79,z+.035,.49,.045,.018,227);
+ }
+ windowPane(-1.06,1.1);windowPane(.56,1.1);
+ block(1.25,.53,-.5,.03,.59,1,62);block(1.28,.53,-.025,.04,.59,.05,233);
+ for(let i=0;i<4;i++)block(-.33,.004,1.5+i*.28,.66,.03,.19,178);
+ function pine(x,z,size){
+  block(x-.085,0,z-.085,.17,.57*size,.17,91);
+  for(let j=0;j<3;j++)for(let k=0;k<7;k++){
+   const point=a=>[x+size*(.64-.11*j)*Math.cos(a),size*(.35+j*.55),z+size*(.64-.11*j)*Math.sin(a)];
+   tri(point(k*2*Math.PI/7),point((k+1)*2*Math.PI/7),[x,size*(1.71+.48*j),z],93+20*j);
+  }
+ }
+ pine(-2.32,.57,1.05);pine(-1.93,-1.55,.82);pine(2.32,-1.35,1.15);pine(2.5,.76,.61);
+ return {points,faces}
+}
+const cabin=buildMesh();
+function projectMesh(yaw,tilt,scale){
+ const a=yaw*rad,b=tilt*rad,s=Math.sin(a),c=Math.cos(a),u=Math.sin(b),v=Math.cos(b);
+ const points=cabin.points.map(([x,y,z])=>{
+  const depth=x*s+z*c;
+  return [c*x-s*z,v*y-u*depth,12-(depth*v+u*y)];
+ });
+ // Keep the whole scene within the frame at steep elevations.
+ const heights=points.map(p=>p[1]),bottom=Math.min(...heights),top=Math.max(...heights);
+ const k=Math.min(76,385/(top-bottom)),base=clamp(282,27+top*k,412+bottom*k);
+ return points.map(([x,y,z])=>[scale*(360+k*x),scale*(base-k*y),z]);
+}
+function renderMesh(yaw,tilt,size,mode,samples=1){
+ const w=size*samples,h=Math.round(size*.6)*samples,pts=projectMesh(yaw,tilt,w/720);
+ const depth=new Float32Array(w*h).fill(Infinity),out=new ImageData(w,h),light=norm([-.34,.8,1]);
+ for(const {v,shade,normal} of cabin.faces){
+  const [a,b,c]=v.map(i=>pts[i]);
+  const value=mode===2?216:Math.round(shade*(.56+.44*Math.abs(dot(light,normal))));
+  scan([a,b,c],w,h,(i,l,m,n)=>{
+   const z=l*a[2]+m*b[2]+n*c[2];
+   if(z>=depth[i])return;
+   depth[i]=z;put(out.data,i*4,value);
+  });
+ }
+ if(samples===1)return out;
+ const resolved=new ImageData(size,h/samples);
+ for(let y=0;y<resolved.height;y++)for(let x=0;x<size;x++){
+  let graySum=0,alpha=0;
+  for(let j=0;j<samples;j++)for(let i=0;i<samples;i++){
+   const off=4*((y*samples+j)*w+x*samples+i);
+   if(out.data[off+3]){graySum+=out.data[off];alpha++}
+  }
+  if(alpha){const off=(y*size+x)*4;put(resolved.data,off,graySum/alpha);resolved.data[off+3]=255*alpha/(samples*samples)}
+ }
+ return resolved;
+}
+function pipeline(c,p){
+ const pts=projectMesh(p.yaw,p.tilt,1);
+ if(p.mode>=2){
+  const im=renderMesh(p.yaw,p.tilt,900,p.mode);
+  pixels(c,0,0,720,432,im,im.width,im.height,true);
+ }
+ if(p.mode===0)for(const [x,y] of pts)circle(c,x,y,2.75);
+ if(p.mode===1||p.wire)for(const f of cabin.faces){
+  polygon(c,f.v.map(i=>pts[i]),null,p.mode===1?'#262626a6':'#19191955',.88)
+ }
+ label(c,22,24,t(['Vertices','Wireframe','Filled faces','Shaded mesh'],['顶点','线框','三角形填充','明暗着色'])[p.mode],18,'left','#555');
+ return [cabin.points.length,cabin.faces.length,Math.round(p.yaw)+'°',p.tilt+'°'];
+}
+function camera(c,p){
+ // The top view and the sensor share the same focal length and point.
+ const ox=41,oy=224,x=ox+p.z*65,y=oy-p.x*65,fx=ox+(p.mode?1: p.f)*65,u=p.mode?p.x:p.x*p.f/p.z,fy=oy-u*65;
+ label(c,192,37,t('Top view','俯视图'));label(c,560,37,t('Image','成像结果'));
+ line(c,365,24,365,409,1.5,'#999',[6,6]);line(c,28,oy,348,oy,1.8,'#888',[7,5]);
+ line(c,fx,90,fx,351,3);line(c,x,y,x,oy,2,'#777',[4,5]);
+ if(!p.mode){
+ line(c,ox,oy,x,y,2.5);
+ line(c,ox,oy,fx,90,1.3,'#999',[4,5]);line(c,ox,oy,fx,351,1.3,'#999',[4,5]);
+ circle(c,ox,oy,6);
+ line(c,ox,370,fx,370);line(c,ox,362,ox,378);line(c,fx,362,fx,378);label(c,(ox+fx)/2,392,'f');
+ }else{
+  for(const Y of [100,185,265,339])line(c,ox,Y,342,Y,1.3,'#999',[4,5]);
+  arrow(c,x,y,fx,y);label(c,180,387,t('Parallel rays','平行投影线'));
+ }
+ circle(c,x,y,7);circle(c,fx,fy,6,'white','#111',3);
+ label(c,x+5,y-20,'P');label(c,fx-16,fy-18,'u');label(c,ox,oy+23,'O');
+ label(c,x+17,(y+oy)/2,'X');label(c,343,oy+18,'Z');
+ c.fillStyle='#fff';c.fillRect(412,91,264,264);c.strokeStyle='#222';c.lineWidth=2;c.strokeRect(412,91,264,264);
+ line(c,544,92,544,355,1.3,'#999',[6,5]);line(c,412,223,676,223,1.3,'#999',[6,5]);
+ const k=p.mode===0?p.f/p.z:1,r=65*k;
+ const a=544+65*p.x*k;
+ polygon(c,[[a-r*.56,223+r*.54],[a+r*.56,223+r*.54],[a,223-r*.6]],'#dedede','#1f1f1f',2.7);
+ circle(c,a,223,5);label(c,544,387,'u = '+(p.x*k).toFixed(2));
+ return [p.z.toFixed(1),p.mode?'—':p.f.toFixed(1),k.toFixed(3),(p.x*k).toFixed(3)];
+}
+function raster(c,p){
+ const size=360/p.n,left=180,top=36;
+ const tri=[[.09,.88],[.91,.77],[p.apex,.08]],col=Math.floor(p.x*p.n),row=Math.floor(p.y*p.n);
+ const at=(x,y)=>[left+x*360,top+y*360],pt=at((col+.5)/p.n,(row+.5)/p.n);
+ const w=weights(tri,[(col+.5)/p.n,(row+.5)/p.n]);
+ let count=0;
+ c.fillStyle='white';c.fillRect(left,top,360,360);
+ for(let j=0;j<p.n;j++)for(let i=0;i<p.n;i++){
+  const ws=weights(tri,[(i+.5)/p.n,(j+.5)/p.n]),X=left+i*size,Y=top+j*size,hit=inside(ws);
+  if(hit){count++;c.fillStyle=gray(p.mode?Math.round(36*ws[0]+232*ws[1]+120*ws[2]):163);c.fillRect(X,Y,size+.35,size+.35)}
+  if(p.dots)circle(c,X+size/2,Y+size/2,Math.min(1.9,25/p.n),hit?'#fff':'#999');
+ }
+ for(let i=0;i<=p.n;i++){line(c,left+i*size,top,left+i*size,top+360,.85,'#bdbdbd');line(c,left,top+i*size,left+360,top+i*size,.85,'#bdbdbd')}
+ const points=tri.map(v=>at(...v));polygon(c,points,null,'#111',2.5);
+ points.forEach(([x,y],i)=>{line(c,x,y,...pt,1.6,'#333',[6,5]);circle(c,x,y,4);label(c,x,y+(i===2?-20:22),'ABC'[i])});
+ probe(c,...pt);label(c,86,196,'P');label(c,86,228,'('+col+', '+row+')');
+ label(c,625,169,inside(w)?t('Inside','内部'):t('Outside','外部'),23);
+ label(c,625,216,'Σ = 1',23);label(c,625,262,p.n+' × '+p.n,22);
+ return [count,...w.map(v=>v.toFixed(3))];
+}
+const depthTri=[[[65,342],[577,382],[297,40]],[[133,116],[669,68],[454,398]]];
+function depthDemo(c,p){
+ const w=720,h=432,zbuffer=new Float32Array(w*h).fill(Infinity),img=new ImageData(w,h);
+ const depth=(i,a,b,d)=>i===0?p.z:5*a+1.2*b+3.2*d;
+ const order=p.mode?[1,0]:[0,1];
+ for(const i of order)scan(depthTri[i],w,h,(k,a,b,d,x,y)=>{
+  const z=depth(i,a,b,d);
+  if(p.test&&z>=zbuffer[k])return;
+  zbuffer[k]=z;
+  put(img.data,k*4,p.map?30+40*z:i?((x+y)%18<3?100:207):64);
+ });
+ pixels(c,0,0,w,h,img);
+ for(let i of order)polygon(c,depthTri[i],null,'#111',1.3);
+ label(c,112,316,'A',25,'center','#fff');label(c,588,105,'B',25);
+ const X=Math.floor(p.x*720)+.5,Y=Math.floor(p.y*432)+.5;
+ probe(c,X,Y);
+ const ds=depthTri.map((a,i)=>{const q=weights(a,[X,Y]);return inside(q)?depth(i,...q):Infinity});
+ let hit=-1;
+ for(const i of order)if(isFinite(ds[i])&&(hit<0||!p.test||ds[i]<ds[hit]))hit=i;
+ return [...ds.map(z=>isFinite(z)?z.toFixed(2):'—'),hit===-1?'—':'AB'[hit],hit===-1?'—':ds[hit].toFixed(2)];
+}
+function texture(c,p){
+ const w=720,h=432,im=new ImageData(w,h);
+ const far=p.far;
+ const verts=[[64,395,1,0,1],[656,395,1,1,1],[360+296/far,42,far,1,0],[360-296/far,42,far,0,0]];
+ const X=Math.floor(p.x*w),Y=Math.floor(p.y*h);let U,V,Z;
+ for(const ids of [[0,1,2],[0,2,3]]){
+  const tri=ids.map(i=>verts[i]);
+  const [a,b,d]=tri,za=1/a[2],zb=1/b[2],zd=1/d[2];
+  scan(tri,w,h,(i,l,m,n,x,y)=>{
+   const inv=l*za+m*zb+n*zd;
+   if(p.mode===0){l*=za/inv;m*=zb/inv;n*=zd/inv}
+   const u=l*a[3]+m*b[3]+n*d[3],v=l*a[4]+m*b[4]+n*d[4];
+   const val=(Math.floor(p.tile*u)+Math.floor(p.tile*v))%2?51:230;
+   put(im.data,i*4,val);
+   if(x===X&&y===Y){U=u;V=v;Z=1/inv}
+  })
+ }
+ pixels(c,0,0,w,h,im);polygon(c,verts,null,'#222',2);
+ if(p.diagonal)line(c,64,395,...verts[2].slice(0,2),2.5,'#858585',[6,5]);
+ probe(c,X+.5,Y+.5);
+ return [U===undefined?'—':U.toFixed(3),V===undefined?'—':V.toFixed(3),Z?Z.toFixed(2):'—',p.tile+' × '+p.tile];
+}
+// Orthographic camera looking along negative z. All shading is evaluated in linear light.
+const encode=x=>255*Math.pow(clamp(x),1/2.2);
+function lighting(c,p){
+ const x0=355,y0=222,r=161,d=r*2,img=new ImageData(d,d);
+ const az=p.angle*rad,light=[Math.sin(az)*.92,.392,Math.cos(az)*.92],L=norm(light),H=norm([L[0],L[1],L[2]+1]);
+ let result;
+ for(let j=0;j<d;j++)for(let i=0;i<d;i++){
+  const x=(i+.5-r)/r,y=(r-j-.5)/r,z2=1-x*x-y*y;
+  if(z2<0)continue;
+  const z=Math.sqrt(z2),nl=Math.max(0,x*L[0]+y*L[1]+z*L[2]);
+  const nh=Math.max(0,x*H[0]+y*H[1]+z*H[2]);
+  const spec=nl>0&&p.mode ? .67*Math.pow(nh,p.power) : 0;
+  const v=p.ambient+.67*nl+spec;
+  put(img.data,(j*d+i)*4,encode(v));
+  if(i===Math.floor(r*(1+p.x))&&j===Math.floor(r*(1-p.y)))result=[nl,spec,v,Math.round(encode(v))];
+ }
+ pixels(c,x0-r,y0-r,d,d,img);
+ const X=x0+r*p.x,Y=y0-r*p.y;
+ if(p.arrows){
+  for(const [dx,dy,name] of [[p.x,p.y,'n'],[L[0],L[1],'l']]){
+   const u=X+dx*115,v=Y-dy*115;
+   arrow(c,X,Y,u,v,'#fff',5);arrow(c,X,Y,u,v,'#171717',2);
+   circle(c,u+dx*20,v-dy*20,13,'#fff');label(c,u+dx*20,v-dy*20,name,20)
+  }
+ }
+ probe(c,X,Y);
+ label(c,80,45,t('Light','光源')+' '+Math.round(p.angle)+'°',21);
+ return result.map((v,i)=>i===3?v:v.toFixed(3));
+}
+// Orthographic top view of a sphere resting on a matte plane. Each ray ends at the light.
+function shadows(c,p){
+ const w=600,h=360,img=new ImageData(w,h),R=.84,lx=p.x,lz=-1.45,ly=p.height;
+ const N=p.mode?24:1,lights=Array.from({length:N},(_,i)=>{
+  const a=i*2.39996323,r=p.mode?p.radius*Math.sqrt((i+.5)/N):0;
+  return [lx+r*Math.cos(a),lz+r*Math.sin(a)]
+ });
+
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const x=(i+.5-w/2)/66,z=(j+.5-h/2)/66,dist=x*x+z*z;
+  const dx=lx-x,dz=lz-z;
+  let value;
+  if(dist<R*R){
+   const dy=Math.sqrt(R*R-dist),y=R+dy;
+   const cos=(x*dx+dy*(ly-y)+z*dz)/(R*Math.sqrt(dx*dx+(ly-y)**2+dz*dz));
+   value=.045+.58*Math.max(0,cos);
+  }else{
+   let open=0;
+   for(let k=0;k<N;k++){
+    const ax=lights[k][0]-x,az=lights[k][1]-z;
+    const f=clamp((R*ly-x*ax-z*az)/(ax*ax+ly*ly+az*az));
+    if((x+f*ax)**2+(z+f*az)**2+(f*ly-R)**2>=R*R)open++;
+   }
+   const base=((Math.floor(x)+Math.floor(z))&1)?.8:.95;
+   value=base*(.085+.88*open/N*ly/Math.sqrt(dx*dx+dz*dz+ly*ly));
+  }
+  put(img.data,4*(j*w+i),encode(value));
+ }
+ pixels(c,0,0,720,432,img,w,h,true);
+ const x=360+79.2*lx,y=216+79.2*lz;
+ if(p.mode)circle(c,x,y,p.radius*79.2,'','#444',1.5);
+ circle(c,x,y,11,'#fff','#181818',2.4);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;line(c,x+16*Math.cos(a),y+16*Math.sin(a),x+24*Math.cos(a),y+24*Math.sin(a))}
+ label(c,x,y-44,t('Light','光源'),20);
+ const axis=Math.hypot(lx,lz)*R/(ly-R);
+ return [ly.toFixed(1),N,axis.toFixed(2),p.mode?p.radius.toFixed(1):'0'];
+}
+function sampling(c,p){
+ const n=[1,2,4][p.mode],w=135,h=81,im=renderMesh(p.yaw,21,w,3,n);
+ const col=Math.round(p.x*(w-1)),row=Math.round(p.y*(h-1));
+ c.fillStyle='white';c.fillRect(18,99,390,234);
+ pixels(c,18,99,390,234,im,w,h);c.strokeStyle='#111';c.lineWidth=1.7;c.strokeRect(18,99,390,234);
+ const left=clamp(col-5,0,w-11),top=clamp(row-5,0,h-11),k=390/w;
+ c.lineWidth=4;c.strokeStyle='white';c.strokeRect(18+left*k,99+top*k,k*11,k*11);
+ c.lineWidth=2;c.strokeStyle='#111';c.strokeRect(18+left*k,99+top*k,k*11,k*11);
+ const x0=441,y0=84,cell=24;
+ for(let j=0;j<11;j++)for(let i=0;i<11;i++){
+  const off=4*((top+j)*w+left+i),v=im.data[off],a=im.data[off+3]/255;
+  c.fillStyle=gray(Math.round(v*a+255*(1-a)));c.fillRect(x0+i*cell,y0+j*cell,cell,cell);
+  c.strokeStyle='rgba(100,100,100,.34)';c.lineWidth=1;c.strokeRect(x0+i*cell,y0+j*cell,cell,cell);
+ }
+ label(c,210,61,t('Rendered image','渲染结果'),23);label(c,570,51,t('11 × 11 pixels','放大 11 × 11 像素'),22);
+ label(c,360,392,n+' × '+n+'  /  '+t('samples per pixel','每像素采样'),22);
+ return ['135 × 81',n*n,(w*h*n*n).toLocaleString('en-US'),'11 × 11'];
+}
+// Sketches are kept beside the derivation, so a symbol can be read against the drawing.
+function sketch(id){
+ let art='',cap='';
+ const path=(d,fill='none',dash='')=>art+='<path d="'+d+'" fill="'+fill+'" stroke-dasharray="'+dash+'"/>';
+ const text=(x,y,s,sz=17)=>art+='<text x="'+x+'" y="'+y+'" fill="#202020" stroke="none" font-size="'+sz+'" text-anchor="middle">'+s+'</text>';
+ const dot=(x,y,r=4,fill='#222')=>art+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
+ const arrow=(x,y,X,Y)=>{
+  const a=Math.atan2(Y-y,X-x);
+  path('M'+x+' '+y+'L'+X+' '+Y);
+  for(const i of [-.45,.45])path('M'+X+' '+Y+'l'+(-8*Math.cos(a+i))+' '+(-8*Math.sin(a+i)))
+ };
+ const grid=(x,y,w,n)=>{
+  for(let i=0;i<=n;i++)path('M'+x+' '+(y+w*i)+'h'+w*n+'M'+(x+w*i)+' '+y+'v'+w*n);
+ };
+ if(id==='pipeline'){
+  const a=[[20,123],[65,61],[120,123]];
+  for(const p of a)dot(...p);
+  text(23,146,'A');text(65,47,'B');text(119,146,'C');
+  arrow(130,94,164,94);
+  path('M173 123L215 61 262 123Z','#eee');dot(173,123);dot(215,61);dot(262,123);
+  arrow(269,94,304,94);
+  for(let y=0;y<5;y++)for(let x=0;x<6;x++)if(Math.abs(x-2.5)<(y-.1)*.77)path('M'+(317+x*18)+' '+(43+y*18)+'h18v18h-18Z','#999');
+  grid(317,43,18,6);text(68,178,t('Vertices','顶点'));text(217,178,t('Triangle','三角形'));text(370,178,t('Pixels','像素'));
+  cap=t('A face connects three vertices. Rasterization checks which samples it covers.','三个顶点连成面。光栅化再检查哪些采样点落在面内。');
+ }else if(id==='camera'){
+  path('M42 143L379 30 379 143Z','#eee');path('M42 143L177 98 177 143Z','#bdbdbd');
+  path('M177 32V159','none','5 4');dot(42,143);dot(177,98);dot(379,30);
+  text(26,150,'O');text(195,127,'u');text(398,88,'X');text(398,29,'P');
+  text(112,132,'f');path('M42 155v9h337v-9');text(213,184,'Z');
+  text(177,23,t('Screen','成像平面'));cap=t('The two right triangles share the angle at the camera O.','小三角形和大三角形在相机 O 处共用一个角。');
+ }else if(id==='raster'){
+  path('M78 154L342 154 200 26Z','#eee');path('M200 26L228 105 342 154Z','#a8a8a8');path('M78 154L228 105');
+  dot(228,105);text(242,101,'P');text(62,161,'A');text(358,161,'B');text(200,18,'C');
+  text(258,91,'α');text(158,97,'β');text(217,146,'γ');
+  cap=t('Each weight comes from the small triangle opposite its vertex.','每个权重都来自对应顶点对面的子三角形。');
+ }else if(id==='depth'){
+  path('M44 97L390 45M44 97L390 148','none','5 5');
+  path('M192 40L238 150','none');path('M326 39L286 154');
+  arrow(44,97,402,97);dot(44,97);dot(216,97,6);dot(305,97,6,'white');
+  text(44,123,'O');text(192,29,'A');text(330,29,'B');text(420,103,'z');
+  text(194,179,'z<tspan dy="4" font-size="12">a</tspan><tspan dy="-4"> = 2</tspan>');text(313,179,'z<tspan dy="4" font-size="12">b</tspan><tspan dy="-4"> = 4</tspan>');
+  cap=t('One camera ray hits A first. B is hidden along this ray.','沿这条视线先遇到 A，因此 B 被挡住了。');
+ }else if(id==='texture'){
+  path('M52 156L385 40V156Z','#eee');path('M153 43V166','none','6 4');
+  dot(52,156);dot(201,138);dot(293,89);dot(385,40);path('M201 138L385 40');path('M52 156L201 138M52 156L293 89');
+  for(const [x,y] of [[201,138],[293,89],[385,40]])dot(153,156-101*(156-y)/(x-52),3,'white');
+  text(52,179,'O');text(153,33,t('Screen','屏幕'));text(217,150,'0');text(311,105,'½');text(391,28,'1');
+  cap=t('Equal steps along a receding edge become uneven steps on the screen.','沿着斜边等距取三个点，投影到屏幕后，间距就不再相等。');
+ }else if(id==='light'){
+  path('M87 145Q221 117 363 145');dot(223,131);
+  arrow(223,131,223,24);arrow(223,131,327,54);arrow(223,131,128,70);
+  path('M223 83Q246 84 261 103','none','4 3');text(211,29,'n');text(343,52,'l');text(114,70,'v');text(251,82,'θ');
+  arrow(223,131,230,56);text(249,52,'h');text(223,158,'P');
+  cap=t('n is the surface normal. l and v point to the light and the eye. h bisects their angle.','n 是法线，l、v 分别指向光源和眼睛，h 平分光线与视线的夹角。');
+ }else if(id==='shadows'){
+  path('M25 154H421');dot(213,108,46,'#ddd');dot(213,108);dot(347,26,9,'white');
+  path('M85 154L347 26','none','6 4');path('M213 108L206 95');dot(206,95,3,'white');
+  dot(85,154);text(85,179,'P');text(362,28,'L');text(224,128,'C');text(196,81,'Q');
+  text(360,173,t('Ground','地面'));cap=t('Q is the point on segment PL nearest the center C. The shadow ray crosses the sphere.','Q 是线段 PL 上离球心 C 最近的点。图中这条阴影射线穿过了球。');
+ }else{
+  for(const x of [55,262]){
+   path('M'+x+' 32h128v128h-128Z','white');
+   path('M'+x+' 32l128 98v30h-128Z','#ccc');
+   const n=x===55?1:4;
+   for(let i=0;i<n;i++)for(let j=0;j<n;j++)dot(x+(i+.5)*128/n,32+(j+.5)*128/n,4,(j+.5)*128>(i+.5)*98?'#222':'white');
+   text(x+64,184,n+' × '+n)
+  }
+  cap=t('Solid dots are covered. A single dot can only say yes or no.','实心点落在图形里。只测中心时，结果只能是全盖住或没盖住。');
+ }
+ return '<figure><svg viewBox="0 0 448 196" role="img" aria-label="'+cap+'" stroke="#202020" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none">'+art+'</svg><figcaption>'+cap+'</figcaption></figure>';
+}
+const p=s=>'<p>'+s+'</p>',eq=s=>'<div class="eq">'+s+'</div>',note=s=>'<p class="note">'+s+'</p>',head=s=>'<h3>'+s+'</h3>';
+function derivation(id){
+ const fig=sketch(id);
+ switch(id){
+ case 'pipeline':return head(t('Which operations turn a vertex into a pixel?','顶点怎样一步步变成像素？'))+
+ p(t('A vertex stores a position. A triangle stores three vertex indices. Adjacent triangles can reuse an edge, so moving a shared vertex changes several faces.','顶点记录位置，每个三角形记录三个顶点的编号。相邻三角形可以共用一条边，移动一个公共顶点，周围的几个面都会改变。'))+fig+
+ p(t('Start with a point in the model. The model matrix M puts it in the world. The view matrix V describes it relative to the camera. The projection matrix P maps it to clip coordinates. Read the product from right to left.','先在模型里选一个点。模型矩阵 M 把它放进世界，观察矩阵 V 把它换到相机的坐标系，投影矩阵 P 把它变到裁剪空间。下面的乘法从右往左读。'))+
+ eq('p<sub>clip</sub> = P V M [x, y, z, 1]<sup>t</sup>')+
+ p(t('Clip triangles to the visible volume before dividing by w. This leaves normalized coordinates. Map −1 and +1 to the edges of a W by H image. The screen y-axis points down.','先沿视野边界裁掉看不见的部分，再除以第四个分量 w。把归一化坐标的 −1 和 +1 映到宽 W、高 H 的画面两端。注意屏幕 y 轴向下。'))+
+ eq('x<sub>n</sub> = x<sub>clip</sub> / w　　y<sub>n</sub> = y<sub>clip</sub> / w')+
+ eq('X = ½ W (1 + x<sub>n</sub>)　　Y = ½ H (1 − y<sub>n</sub>)')+
+ note(t('The superscript t denotes transpose. The cabin uses an orthographic camera, so w stays 1. Its wireframe exposes hidden edges. Filled modes keep the frontmost surface.','上标 t 表示转置。小屋采用正交投影，w 始终是 1。线框模式刻意画出背面的边。填充时用深度测试只留下最近的面。'));
+ case 'camera':return head(t('Why does distance change size?','为什么近大远小？'))+
+ p(t('Look down on the camera. Put a virtual screen f units in front of O and take forward depth Z as positive. P is X units to the side of the optical axis. Its ray intersects the screen at offset u.','从上往下看，在相机 O 前方距离 f 处放一块虚拟屏幕。规定向前的深度 Z 为正。点 P 距光轴的横向距离为 X，它的视线和屏幕相交于距离光轴 u 的位置。'))+fig+
+ p(t('Similar triangles give identical ratios of transverse distance to depth. Multiply both sides by f.','两个直角三角形相似，横向距离与深度的比值相等。两边同时乘以 f。'))+
+ eq('u / f = X / Z')+eq('<strong>u = f X / Z</strong>　　v = f Y / Z')+
+ p(t('With X = 1 and f = 1.5, moving from Z = 2 to Z = 4 shrinks u from 0.75 to 0.375. The same factor applies to the full width of a front-facing triangle.','取 X = 1、f = 1.5。深度从 2 增加到 4 时，u 从 0.75 变成 0.375。正对屏幕的三角形，宽度也会变成原来的一半。'))+
+ note(t('Orthographic projection uses parallel rays. Here we choose a fixed scale of 1, so u = X.','正交投影使用平行的投影线。本例把比例固定为 1，所以 u = X。'));
+ case 'raster':return head(t('How do we test a sample?','怎样判断采样点在不在三角形里？'))+
+ p(t('A pixel is a square. In the simplest test we sample its center P. Join P to all three corners. Each opposite subtriangle tells us how much weight a corner contributes.','像素是一个小方格。先只检查它的中心 P，把 P 和三个顶点连起来。每个顶点对面的小三角形占总面积的比例，就是该顶点的权重。'))+fig+
+ p(t('For the directed edge AB, expand the two-dimensional cross product. The result is twice the signed area of ABP. Its sign tells which side P lies on.','对有方向的边 AB，展开二维叉积。结果是三角形 ABP 有向面积的两倍，正负号能区分点在边的哪一侧。'))+
+ eq('E(A,B,P) = (B<sub>x</sub> − A<sub>x</sub>)(P<sub>y</sub> − A<sub>y</sub>)')+
+ eq('− (B<sub>y</sub> − A<sub>y</sub>)(P<sub>x</sub> − A<sub>x</sub>)')+
+ p(t('Use the same winding for all four areas. The factors of two cancel.','四个面积都按同一绕序计算，分子分母里的 2 正好抵消。'))+
+ eq('D = E(A,B,C)　　α = E(B,C,P) / D')+eq('β = E(C,A,P) / D　　γ = 1 − α − β')+
+ p(t('For D ≠ 0, all three weights are nonnegative inside or on the edge. The brightness mode blends the three vertex values with these weights.','当 D ≠ 0，三个权重都非负，点就在内部或边界上。切换到明暗插值，用这三个权重混合顶点亮度。'))+
+ eq('I = 36α + 232β + 120γ')+
+ note(t('A negative weight puts P outside. Here we include edges. Production rasterizers assign shared edges consistently to avoid double counting.','只要有一个权重为负，P 就在外面。这里把边界也画出来，实际光栅器还会约定共享边由哪个三角形负责。'));
+ case 'depth':return head(t('Which surface is visible?','一个像素只能看见哪一层？'))+
+ p(t('Two triangles can cover the same sample. For this orthographic example, smaller positive z means closer. The first triangle has constant depth. The second tilts, so depth varies across its face.','两个三角形可能覆盖同一个采样点。本例采用正交投影，正深度 z 越小就越近。A 的深度保持不变，B 是倾斜的，所以不同位置的深度不同。'))+fig+
+ p(t('Compute the depth of B from its three vertex depths using the weights from the last chapter.','用上一章得到的三个权重，对 B 的三个顶点深度做插值。'))+
+ eq('z<sub>b</sub> = 5α + 1.2β + 3.2γ')+
+ p(t('Start each pixel with an empty depth of +∞. When a new value is smaller, update both depth and color. Repeating that test finds the minimum.','每个像素的初始深度是正无穷。新来的值更小时，就一起更新深度和颜色。重复这个过程，留下的就是最小深度。'))+
+ eq('z<sub>next</sub> = min(z<sub>old</sub>, z<sub>in</sub>)')+
+ note(t('With the strict less-than test, the first surface wins ties. With testing off, the last draw wins. This example covers opaque surfaces.','这里采用严格小于，深度相等时保留先画的面。关闭测试后，后画的面会覆盖先画的面。本例只处理不透明表面。'));
+ case 'texture':return head(t('Why does the seam appear?','为什么棋盘格会沿对角线折一下？'))+
+ p(t('The checkerboard is a rectangle split into two triangles. Its corners carry texture coordinates u and v from 0 to 1. Increasing depth squeezes distant squares together.','棋盘由两个三角形拼成。每个顶点都带有纹理坐标 u 和 v，范围从 0 到 1。透视投影会让远处的格子显得更密。'))+fig+
+ p(t('Let λ be the weights after projection and μ the weights on the original triangle. For projection with w = Z, multiplying a projected coordinate by its depth undoes the divide. The projected weights therefore include a factor of Z.','记屏幕里的权重为 λ，原三角形上的权重为 μ。这里投影时除以深度 Z。把原三角形上的点写成加权和，再做投影，就能看出屏幕权重里多了一个 Z。'))+
+ eq('x = (Σ μ<sub>i</sub> X<sub>i</sub>) / (Σ μ<sub>i</sub> Z<sub>i</sub>)')+
+ eq('x = Σ λ<sub>i</sub> (X<sub>i</sub> / Z<sub>i</sub>)　　λ<sub>i</sub> = μ<sub>i</sub> Z<sub>i</sub> / (Σ μ<sub>j</sub> Z<sub>j</sub>)')+
+ p(t('Divide each λ by Z, then normalize so the recovered weights sum to 1. Apply those weights to u. The formula for v is identical.','每个 λ 先除以对应的 Z，再归一化，使还原后的权重之和等于 1。用它们插值 u，v 同理。'))+
+ eq('u = (Σ λ<sub>i</sub> u<sub>i</sub> / Z<sub>i</sub>) / (Σ λ<sub>i</sub> / Z<sub>i</sub>)')+
+ note(t('Screen-linear interpolation ignores these depth factors. Equal depth makes the two formulas agree.','屏幕线性插值忽略了这些深度因子。如果三个顶点的深度都相等，两种公式就一致了。'));
+ case 'light':return head(t('Why is the edge darker?','为什么球的边缘常常更暗？'))+
+ p(t('A tiny patch facing a light catches more of a parallel beam than a tilted patch. Its projected area is A cos θ. For unit directions the cosine is their dot product.','同一束平行光，正对它的小面片比倾斜的小面片接收到更多光。面积 A 在垂直光线的平面上投影为 A cos θ。两个单位向量的点积正好等于这个余弦。'))+fig+
+ eq('n · l = cos θ　　D = max(0, n · l)')+
+ p(t('Clamp negative values to zero so light from behind the surface contributes nothing. At 60°, the diffuse term is half its head-on value.','光从表面背后照来时，把负值截到零。夹角为 60° 时，漫反射项降为正对光源时的一半。'))+
+ p(t('For a Blinn–Phong highlight, normalize the sum of light and viewing directions. A larger exponent concentrates the bright patch around n = h.','再加上 Blinn–Phong 高光。把光照方向和观察方向相加后归一化，得到半程向量 h。指数越大，高光越集中在 n 接近 h 的地方。'))+
+ eq('h = (l + v) / ‖l + v‖')+eq('S = 0.67 max(0, n · h)<sup>s</sup>')+
+ eq('I = I<sub>a</sub> + 0.67 D + S')+
+ note(t('We set S to zero on unlit faces and in matte mode. For display, clamp the result to [0, 1], apply a gamma approximation, then scale to 255.','背光面和哑光模式下，S 取零。显示前先把 I 限制到 0 至 1，再做近似伽马校正，最后乘以 255。'))+
+ eq('gray = round(255 × clamp(I, 0, 1)<sup>1/2.2</sup>)');
+ case 'shadows':return head(t('Can this point see the light?','地面上的点能看见灯吗？'))+
+ p(t('The camera looks down on a sphere. For a floor point P, connect P to a point light L. If the segment crosses the sphere, direct light cannot reach P. The drawing below is a side view.','画面从上方看球。选地面上一点 P，向光源 L 连一条线段。如果线段穿过球，直射光就到不了 P。下面换成侧视图。'))+fig+
+ p(t('Write the segment as P + t d. The closest point on the infinite line has CQ perpendicular to d. Set that dot product to zero and solve for t.','把线段写成 P + t d。无限直线上离球心 C 最近的点 Q 满足 CQ 与 d 垂直。令点积等于零，就能解出 t。'))+
+ eq('d = L − P　　(P + t d − C) · d = 0')+eq('t = ((C − P) · d) / (d · d)')+
+ p(t('Clamp t to the segment. If the distance to the center is less than the radius, this ray is blocked. For a disk light we repeat the test at 24 positions.','将 t 限制到线段上。若最近点到球心的距离小于半径，光就被挡住了。换成圆形面光源时，在灯面上选 24 个位置重复判断。'))+
+ eq('Q = P + clamp(t, 0, 1) d')+eq(t('Visibility','可见比例')+' = N<sub>open</sub> / N')+
+ note(t('Only some rays are blocked in the penumbra. We approximate soft shadows by varying visibility while evaluating the lighting angle at the lamp center.','半影里的点只能看到一部分灯面。本例用灯心计算入射角，再用可见比例近似软阴影。'));
+ case 'sampling':return head(t('What fraction of a pixel is covered?','一个像素有多少面积被盖住？'))+
+ p(t('Return to the roof. A dark edge can cross a pixel even if the center is outside. Sample the pixel in several places and average the results.','回到第一章的屋顶。即使像素中心在外面，深色屋檐仍可能穿过这个像素。把像素分成小格，在每个小格中心采样，再把结果平均。'))+fig+
+ eq('a = N<sub>in</sub> / N')+eq('I = a I<sub>front</sub> + (1 − a) I<sub>back</sub>')+
+ p(t('If three of four samples hit a black roof and one sees white sky, the average intensity is ¼. For several visible surfaces, average their individual samples instead.','假设四个样本里，三个落在黑色屋顶，一个落在白色天空，平均亮度就是 ¼。如果一个像素里能看见多种表面，就逐个样本求平均。'))+
+ eq('I = (I<sub>1</sub> + … + I<sub>n</sub>) / n')+
+ note(t('This is supersampling. A 4 × 4 grid tests sixteen samples per pixel. The demo averages grayscale values directly. A production renderer should average linear light before display encoding.','这里使用超采样。4 × 4 表示每个像素计算 16 个样本。演示直接平均灰度值，正式渲染应在线性光空间求平均，再进行显示编码。'));
+ }
+}
+const range=(key,en,cn,min,max,step,unit='')=>({key,name:t(en,cn),min,max,step,unit});
+function chapters(){
+ return [
+ {id:'pipeline',draw:pipeline,name:t('Pipeline','渲染流程'),title:t('How a mesh becomes a picture','三角形怎样画成一座小屋？'),
+ lead:t('Rotate the cabin. Switch between the same geometry at four stages.','转动小屋，依次查看同一组几何数据在四个阶段的样子。'),
+ hint:t('Drag horizontally to orbit the cabin.','水平拖动画面，绕小屋转一圈。'),
+ initial:{yaw:30,tilt:21,mode:3,wire:false},
+ modes:t(['Points','Wire','Faces','Shaded'],['顶点','线框','填充','光照']),
+ sliders:[range('yaw','View angle','旋转角度',-180,180,1,'°'),range('tilt','Elevation','俯视角',5,40,1,'°')],
+ checks:[['wire',t('Overlay edges','叠加三角形边线')]],metrics:t(['Vertices','Triangles','View angle','Elevation'],['顶点数','三角形数','旋转角','俯视角']),
+ tip:t('In wireframe you can see through the walls. Switch to faces and follow the chimney as it passes behind the roof.','线框能看穿墙壁。换成填充，观察烟囱转到屋顶背后时哪些面消失了。'),
+ anim:'yaw',speed:22},
+ {id:'camera',draw:camera,name:t('Camera','相机投影'),title:t('Why do distant objects look small?','远处的东西为什么显得小？'),
+ lead:t('The plan view follows a ray. The square shows the triangle seen by the camera.','左边从上方看相机和目标，右边是相机拍到的三角形。'),
+ hint:t('Drag horizontally to change depth.','左右拖动改变深度 Z。'),
+ initial:{mode:0,z:3,f:1.5,x:1},modes:t(['Perspective','Orthographic'],['透视投影','正交投影']),
+ sliders:[range('z','Depth Z','深度 Z',2,4.4,.1),range('f','Focal length f','焦距 f',.6,1.8,.1),range('x','Offset X','横向偏移 X',.3,1.35,.05)],
+ metrics:t(['Depth Z','Focal length','Scale','Image offset u'],['深度 Z','焦距 f','缩放倍数','成像偏移 u']),
+ tip:t('Double Z from 2 to 4. Does the width halve? Repeat with the parallel rays of an orthographic camera.','把 Z 从 2 调到 4，三角形的宽度会减半吗？换成正交投影再试一次。'),
+ anim:'z',speed:.55},
+ {id:'raster',draw:raster,name:t('Raster','光栅化'),title:t('Which pixels belong to the triangle?','哪些像素属于这个三角形？'),
+ lead:t('A dot marks each pixel center. Follow the three weights as you select different samples.','每个小点代表像素中心。点选不同的方格，观察三个权重的变化。'),
+ hint:t('Select a square inside or outside the triangle.','点选三角形内外的任意方格。'),
+ initial:{mode:0,n:16,apex:.43,x:.49,y:.55,dots:true},modes:t(['Coverage','Brightness'],['覆盖范围','明暗插值']),
+ sliders:[range('n','Grid width','每行像素数',8,48,2),range('apex','Vertex C · x','顶点 C 横坐标',.12,.88,.01)],
+ checks:[['dots',t('Show sample centers','显示采样点')]],metrics:t(['Covered pixels','Weight α','Weight β','Weight γ'],['覆盖像素数','权重 α','权重 β','权重 γ']),
+ tip:t('Select a point near A. Its opposite subtriangle is large and α approaches 1. Cross the edge BC and α turns negative.','靠近 A 时，对面的小三角形占比变大，α 接近 1。越过 BC 边，α 就变成负数。'),
+ anim:'apex',speed:.19,tap:true},
+ {id:'depth',draw:depthDemo,name:t('Depth','深度测试'),title:t('Who wins when two faces overlap?','两块面重叠时，谁挡住谁？'),
+ lead:t('A is flat, B is tilted. Read both depths at the crosshair and switch the drawing order.','A 平放，B 倾斜。对照十字标记下的两个深度，试着交换绘制顺序。'),
+ hint:t('Select a point in the overlap.','点选重叠区域，比较 A 和 B。'),
+ initial:{mode:0,z:3.1,x:.52,y:.47,test:true,map:false},modes:['A → B','B → A'],
+ sliders:[range('z','Depth of A','A 的深度',1,5.5,.05)],checks:[['test',t('Depth test','深度测试')],['map',t('Depth map · near is dark','深度图 · 近处更暗')]],
+ metrics:t(['Depth A','Depth B','Visible face','Stored depth'],['A 的深度','B 的深度','可见表面','写入的深度']),
+ tip:t('Switch off depth testing. The last triangle now covers the entire overlap, even where it is farther away.','关闭深度测试。后画的三角形会盖住整个重叠区，哪怕它离相机更远。'),anim:'z',speed:1,tap:true},
+ {id:'texture',draw:texture,name:t('Texture','纹理映射'),title:t('Keeping a checkerboard straight','怎样把棋盘贴到斜面上？'),
+ lead:t('Move the far edge away. The two triangles share a diagonal, but their texture gradients can disagree.','将远端向后推。两个三角形共用一条对角线，棋盘的格线为什么会在这里转弯？'),
+ hint:t('Select a tile to read its texture coordinates.','点选棋盘，读取纹理坐标。'),
+ initial:{mode:0,far:3.6,tile:10,x:.47,y:.55,diagonal:true},modes:t(['Perspective-correct','Screen-linear'],['透视校正','屏幕线性']),
+ sliders:[range('far','Far / near depth','远近深度比',1,6,.1),range('tile','Tiles per side','每边格数',4,24,2)],
+ checks:[['diagonal',t('Show triangle seam','显示三角形分界线')]],metrics:t(['Texture u','Texture v','Depth Z','Tiles'],['纹理 u','纹理 v','深度 Z','棋盘格数']),
+ tip:t('Keep the crosshair fixed and change interpolation. At a depth ratio of 1 the same tile is sampled in both modes.','固定十字标记，切换插值方法。当远近深度比为 1，两种方法会读到同一个位置。'),anim:'far',speed:1,tap:true},
+ {id:'light',draw:lighting,name:t('Lighting','光照材质'),title:t('Light, normals and highlights','光照、法线和高光'),
+ lead:t('The outline stays round. A changing surface normal makes the disk look like a sphere.','轮廓始终是圆。表面法线处处不同，明暗变化让我们看出了球的体积。'),
+ hint:t('Select the sphere to inspect a surface point.','点选球面，检查该点的亮度。'),
+ initial:{mode:1,angle:-48,power:46,ambient:.055,x:-.36,y:.24,arrows:false},modes:t(['Matte','Glossy'],['哑光','高光']),
+ sliders:[range('angle','Light angle','光源方位角',-145,145,1,'°'),range('power','Shininess s','高光指数 s',2,128,2),range('ambient','Ambient light','环境光',0,.3,.005)],
+ checks:[['arrows',t('Project n and l onto screen','显示 n 和 l 的屏幕投影')]],
+ metrics:t(['Diffuse factor D','Highlight S','Intensity I','Gray / 255'],['漫反射系数 D','高光项 S','亮度 I','灰度 / 255']),
+ tip:t('Raise the exponent. The bright spot shrinks. The diffuse factor stays unchanged because only the specular term uses the exponent.','增大高光指数，亮斑会收窄。漫反射系数保持不变，因为只有高光项用到了这个指数。'),anim:'angle',speed:45,tap:true},
+ {id:'shadows',draw:shadows,name:t('Shadows','阴影'),title:t('When does a shadow get soft?','阴影的边缘什么时候会变软？'),
+ lead:t('Look down at a sphere resting on the floor. The sun symbol marks the lamp position above it.','从正上方看一颗放在地面的球。小太阳标记了灯在地面上的投影位置。'),
+ hint:t('Drag left or right to move the lamp.','左右拖动灯，观察阴影的移动。'),
+ initial:{mode:1,x:-2.35,height:2.9,radius:.8},modes:t(['Point light','Disk light'],['点光源','圆形面光源']),
+ sliders:[range('x','Light position x','灯的横坐标',-3.4,3.4,.05),range('height','Light height','灯的高度',2.3,6,.1),range('radius','Light radius','灯的半径',.1,1.2,.05)],
+ metrics:t(['Height','Rays per point','Axis offset','Source radius'],['光源高度','每点射线数','轴线偏移','光源半径']),
+ tip:t('Axis offset is the distance from the ball’s base to the point where the lamp–center line meets the floor. Increase the lamp radius to widen the penumbra.','轴线偏移是灯心与球心的连线延长到地面后，交点到球底的距离。把灯面加大，观察半影如何变宽。'),anim:'x',speed:1.1},
+ {id:'sampling',draw:sampling,name:t('Sampling','抗锯齿'),title:t('A closer look at a roof edge','放大屋檐，看看锯齿'),
+ lead:t('The cabin returns at low resolution. Keep the same crop and compare one, four and sixteen samples per pixel.','把第一章的小屋缩到低分辨率。固定放大区域，比较每像素 1、4 和 16 次采样。'),
+ hint:t('Click the left image to move the magnifier.','点击左图，移动放大框。'),
+ initial:{mode:0,yaw:30,x:.48,y:.26},modes:['1 × 1','2 × 2','4 × 4'],
+ sliders:[range('yaw','View angle','旋转角度',-180,180,1,'°')],
+ metrics:t(['Resolution','Samples / pixel','Samples / frame','Magnified area'],['分辨率','每像素样本','每帧采样总数','放大区域']),
+ tip:t('Select a sloping edge. More samples give intermediate grays, but each extra sample needs another coverage and depth test.','选中屋顶斜边。更多样本让边缘出现过渡灰度，每个额外样本也要做覆盖判断和深度测试。'),anim:'yaw',speed:15,tap:true}
+ ];
+}
+// Numerical checks use the exact same inputs as the image.
+function worked(id,s,vals){
+ const rounded=x=>String(+Number(x).toFixed(3));
+ switch(id){
+ case 'pipeline':return t('Triangle corners','三角形顶点引用次数')+' = '+vals[1]+' × 3 = '+vals[1]*3+'　'+t('Unique positions','独立顶点')+' = '+vals[0];
+ case 'camera':return s.mode?'u = X = '+vals[3]:'u = '+s.f+' × '+s.x+' / '+rounded(s.z)+' ≈ '+vals[3];
+ case 'raster':return 'α + β + γ = '+vals.slice(1).map(v=>v<0?'('+v+')':v).join(' + ')+' ≈ 1';
+ case 'depth':return (s.test?t('Nearest depth','最近深度'):t('Last write','最后写入'))+' → '+vals[2]+'　 z = '+vals[3];
+ case 'texture':return vals[0]==='—'?t('Select a point on the board.','请点选棋盘上的点。'):'(u, v) ≈ ('+vals[0]+', '+vals[1]+')　 Z ≈ '+vals[2];
+ case 'light':return 'I ≈ '+s.ambient+' + 0.67 × '+vals[0]+' + '+vals[1]+' ≈ '+vals[2];
+ case 'shadows':return t('Light samples per floor point','每个地面点的光源样本数')+' = '+vals[1]+'　'+t('Sphere radius','球半径')+' = 0.84';
+ case 'sampling':return '135 × 81 × '+vals[1]+' = '+vals[2]+' '+t('samples','个样本');
+ }
+}
+const data=chapters(),ids=data.map(x=>x.id);
+const views=data.map((lesson,index)=>{
+ const root=document.createElement('article');root.id=lesson.id;$('main').append(root);
+ root.innerHTML='<div class="title"><div><div class="row"><span class="num">0'+(index+1)+'</span><h2></h2></div><p class="lead"></p></div><button class="btn fold"></button></div>'+
+ '<div class="layout"><div class="stage"><canvas width="1440" height="864"></canvas><div class="tools"><div class="buttons"><button class="dark play"></button><button class="step"></button><button class="reset"></button></div><div class="caption"></div></div></div><aside></aside></div><div class="worked"></div>'+
+ '<details open><summary><b></b></summary><div class="sheet"></div></details><div class="bottom"><a class="back" href="#'+lesson.id+'"></a><a class="next" href="#'+(ids[index+1]||'intro')+'"></a></div>';
+ const q=sel=>$(sel,root),canvas=q('canvas'),c=canvas.getContext('2d'),aside=q('aside'),details=q('details');
+ const state={...lesson.initial};
+ let def=lesson,visible=false,playing=false,direction=1,drag=null,frame=0,last=0;
+ c.scale(2,2);c.lineCap='round';c.lineJoin='round';
+ function paint(){
+  c.clearRect(0,0,720,432);
+  const vals=def.draw(c,state);
+  q('.worked').textContent=worked(def.id,state,vals);
+  $$('.readings b',root).forEach((el,i)=>{el.textContent=vals[i]});
+ }
+ const slide=(item,value)=>{
+  state[item.key]=+clamp(value,item.min,item.max).toFixed(5);
+ };
+ function sync(){
+  def.sliders.forEach((item,i)=>{
+   const el=$$('input[type=range]',aside)[i],v=state[item.key],digits=(String(item.step).split('.')[1]||'').length;
+   el.value=v;el.style.setProperty('--fill',(v-item.min)*100/(item.max-item.min)+'%');
+   const disabled=state.mode===(def.id==='camera'?1:0)&&['radius','f','power'].includes(item.key);
+   el.disabled=disabled;el.parentElement.style.opacity=disabled ? .44 : 1;
+   $('output',el.parentElement).textContent=disabled?'—':v.toFixed(digits)+item.unit;
+  });
+  $$('.modes button',aside).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state.mode)));
+  $$('input[type=checkbox]',aside).forEach((b,i)=>b.checked=state[def.checks[i][0]]);
+  paint();
+ }
+ function advance(dt,step=false){
+  const item=def.sliders.find(x=>x.key===def.anim),key=item.key;
+  const delta=step?Math.max(item.step,(item.max-item.min)/60):def.speed*dt;
+  let value=state[key]+direction*delta;
+  if(key==='yaw'){if(value>180)value-=360}
+  else if(value>=item.max||value<=item.min)direction=value>=item.max?-1:1;
+  slide(item,step?Math.round(value/item.step)*item.step:value);sync()
+ }
+ function animate(now){
+  if(!playing)return;
+  if(now-last>=40){advance(Math.min(.09,(now-last)/1000));last=now}
+  frame=requestAnimationFrame(animate);
+ }
+ function play(on){
+  playing=on;cancelAnimationFrame(frame);
+  q('.play').innerHTML=icon(on?'pause':'play')+(on?t('Pause','暂停'):t('Play','播放'));
+  if(on){last=performance.now();frame=requestAnimationFrame(animate)}
+ }
+ function foldText(){
+  q('.fold').innerHTML=icon('pen')+(details.open?t('Hide math','收起推导'):t('Show math','展开推导'));
+  q('.fold').setAttribute('aria-expanded',String(details.open));
+ }
+ function translate(newDef){
+  def=newDef;play(false);
+  q('h2').textContent=def.title;q('.lead').textContent=def.lead;q('.caption').textContent=def.hint;
+  canvas.setAttribute('aria-label',def.title+' '+def.hint);canvas.classList.toggle('probe',!!def.tap);
+  q('.step').innerHTML=icon('step')+t('Step','单步');q('.reset').innerHTML=icon('reset')+t('Reset','重置');
+  q('summary b').innerHTML=icon('pen')+t('Handwritten derivation','手写推导');
+  q('.sheet').innerHTML=derivation(def.id);foldText();
+  q('.back').textContent=t('↑ Back to the demo','↑ 回到演示');
+  q('.next').textContent=index===ids.length-1?t('Back to top ↑','回到开头 ↑'):t('Next chapter ↓','下一章 ↓');
+  aside.innerHTML='<div class="panelhead"><h3>'+icon('sliders')+t('Controls','实验参数')+'</h3><button class="defaults">'+t('Defaults','恢复默认')+'</button></div>'+
+  '<div class="modes">'+def.modes.map(m=>'<button>'+m+'</button>').join('')+'</div>'+
+  def.sliders.map(s=>'<label><span class="range"><span>'+s.name+'</span><output></output></span><input aria-label="'+s.name+'" type="range" min="'+s.min+'" max="'+s.max+'" step="'+s.step+'"></label>').join('')+
+  (def.checks||[]).map(([k,str])=>'<label class="switch">'+str+'<input type="checkbox"></label>').join('')+
+  '<div class="readings">'+def.metrics.map(m=>'<div><small>'+m+'</small><b></b></div>').join('')+'</div><p class="try">'+def.tip+'</p>';
+  $$('.modes button',aside).forEach((b,i)=>b.onclick=()=>{state.mode=i;sync()});
+  $$('input[type=range]',aside).forEach((el,i)=>el.oninput=()=>{play(false);state[def.sliders[i].key]=+el.value;sync()});
+  $$('input[type=checkbox]',aside).forEach((b,i)=>b.onchange=()=>{state[def.checks[i][0]]=b.checked;sync()});
+  q('.defaults').onclick=()=>{play(false);Object.assign(state,def.initial);direction=1;sync()};
+  sync();
+ }
+ q('.fold').onclick=()=>{details.open=!details.open};
+ details.ontoggle=foldText;
+ q('.play').onclick=()=>play(!playing);q('.step').onclick=()=>{play(false);advance(0,true)};
+ q('.reset').onclick=()=>{play(false);direction=1;for(const k of [def.anim,...(def.tap?['x','y']:[])])state[k]=def.initial[k];sync()};
+ function point(e){
+  const rect=canvas.getBoundingClientRect();
+  return [clamp((e.clientX-rect.left)/rect.width,0,.99999),clamp((e.clientY-rect.top)/rect.height,0,.99999)];
+ }
+ function act(e){
+  const [x,y]=point(e);
+  if(!def.tap){
+   const item=def.sliders.find(s=>s.key===def.anim);
+   const value=drag.start+(x-drag.x)*(item.max-item.min);
+   slide(item,Math.round(value/item.step)*item.step);
+  }else if(def.id==='light'){
+   const X=(x*720-355)/161,Y=(222-y*432)/161,d=Math.max(1,Math.hypot(X,Y)/.975);
+   state.x=X/d;state.y=Y/d;
+  }else if(def.id==='sampling'){
+   if(x*720>415)return;
+   state.x=clamp((x*720-18)/390);state.y=clamp((y*432-99)/234);
+  }else{
+   state.x=def.id==='raster'?clamp((x*720-180)/360,0,.99999):x;
+   state.y=def.id==='raster'?clamp((y*432-36)/360,0,.99999):y;
+  }
+  sync();
+ }
+ canvas.onpointerdown=e=>{if(e.button!==0||drag)return;play(false);drag={x:point(e)[0],start:state[def.anim],id:e.pointerId};canvas.setPointerCapture(e.pointerId);if(def.tap)act(e)};
+ canvas.onpointermove=e=>{if(drag?.id===e.pointerId)act(e)};
+ canvas.onlostpointercapture=()=>drag=null;
+ new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible&&playing)play(false)}).observe(canvas);
+ return {root,translate,play,action:key=>{if(!visible)root.scrollIntoView();q(key).click()}};
+});
+let active=0;
+function current(){
+ active=0;
+ views.forEach(({root},i)=>{if(root.getBoundingClientRect().top<=Math.max(innerHeight*.3,110))active=i});
+ $$('.chapter').forEach((a,i)=>{if(i===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
+}
+function fullscreenLabel(){
+ $('#full').title=document.fullscreenElement?t('Exit full screen','退出全屏'):t('Full screen','全屏演示');$('#full').setAttribute('aria-label',$('#full').title)
+}
+function translate(){
+ const lang=zh?'zh-CN':'en';
+ document.documentElement.lang=lang;
+ $('#intro h1').textContent=t('From Triangles to Pixels','从三角形到像素');
+ document.title=$('#intro h1').textContent+' · Heqing Yang';
+ $('#intro p').textContent=t('Rotate a cabin, pick a pixel and move the light. Follow the math from a 3D mesh to a finished image.','转动一座小屋，点选一个像素，再移动光源。沿着每一步的图解和计算，看看三维模型怎样变成屏幕上的图像。');
+ $$('a.home').forEach(a=>a.href='../?lang='+lang);
+ $$('.languages button').forEach(b=>b.setAttribute('aria-pressed',String(b.lang===lang)));
+ $('nav').setAttribute('aria-label',t('Chapters','章节目录'));
+ const list=chapters();
+ $('nav').innerHTML=list.map(def=>'<a class="chapter" href="#'+def.id+'">'+icon(def.id)+def.name+'</a>').join('');
+ views.forEach((view,i)=>view.translate(list[i]));
+ $('footer small').textContent=t('Space  Play / pause　 →  Step　 R  Reset　 1–8  Chapters','空格  播放 / 暂停　 →  单步　 R  重置　 1–8  章节');
+ $('#top').textContent=t('Top ↑','回到开头 ↑');
+ fullscreenLabel();current();
+}
+$$('.languages button').forEach(b=>b.onclick=()=>{
+ if(b.lang===document.documentElement.lang)return;
+ const ref=[...$$('#intro, article, .stage, details, .sheet h3, .sheet p, .sheet figure, .sheet .eq')];
+ const y=$('header').offsetHeight+6;
+ let at=0;ref.forEach((el,i)=>{if(el.getClientRects().length&&el.getBoundingClientRect().top<=y)at=i});
+ const top=ref[at].getBoundingClientRect().top;
+ zh=b.lang==='zh-CN';translate();
+ const next=$$('#intro, article, .stage, details, .sheet h3, .sheet p, .sheet figure, .sheet .eq')[at];
+ if(next)window.scrollBy(0,next.getBoundingClientRect().top-top);
+ if(location.protocol!=='file:'){const url=new URL(location.href);url.searchParams.set('lang',b.lang);history.replaceState(null,'',url)}
+ current();
+});
+$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#full').title=t('Use browser full screen','请使用浏览器的全屏功能')}};
+document.addEventListener('fullscreenchange',fullscreenLabel);
+document.addEventListener('scroll',current,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)views.forEach(v=>v.play(false))});
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,select,textarea'))return;
+ if(/^[1-8]$/.test(e.key))views[+e.key-1].root.scrollIntoView();
+ if(e.code==='KeyF')$('#full').click();
+ if(e.code==='Space'&&e.target.matches('button:focus-visible,summary'))return;
+ const action={Space:'.play',ArrowRight:'.step',KeyR:'.reset'}[e.code];
+ if(action){e.preventDefault();if(!e.repeat||action==='.step')views[active].action(action)}
+});
+translate();
+if(ids.includes(location.hash.slice(1)))document.getElementById(location.hash.slice(1)).scrollIntoView();
+</script>
+</body>
+</html>
